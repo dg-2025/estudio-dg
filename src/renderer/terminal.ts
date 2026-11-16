@@ -1,17 +1,11 @@
 // Painel do terminal: xterm.js ligado ao PowerShell/Claude do processo principal (RF-02, RF-04, RF-05).
 import { FitAddon } from "@xterm/addon-fit";
 import { Terminal } from "@xterm/xterm";
-import type { ApiEstudio } from "../preload/preload";
-
-declare global {
-  interface Window {
-    estudio: ApiEstudio;
-  }
-}
+import "./util"; // tipos de window.estudio
 
 const css = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 
-export type PainelTerminal = { escreverCaminho: (caminho: string) => void; focar: () => void; reiniciar: () => Promise<void>; ajustar: () => void };
+export type PainelTerminal = { escreverTexto: (t: string) => void; escreverCaminho: (caminho: string) => void; focar: () => void; reiniciar: () => Promise<void>; ajustar: () => void };
 
 export function montarTerminal(el: HTMLElement, estado: HTMLElement, avisar: (t: string) => void): PainelTerminal {
   const term = new Terminal({
@@ -93,6 +87,10 @@ export function montarTerminal(el: HTMLElement, estado: HTMLElement, avisar: (t:
   };
 
   const painel: PainelTerminal = {
+    escreverTexto: (t) => {
+      api.escrever(t);
+      term.focus();
+    },
     escreverCaminho: (caminho) => {
       api.escrever(`"${caminho}" `);
       term.focus();

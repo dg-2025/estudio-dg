@@ -1,5 +1,9 @@
 // Ponte entre a tela e o Node: só estas funções existem do lado da tela (RNF-01).
 import { contextBridge, ipcRenderer, webUtils } from "electron";
+import type { Item, Projeto } from "../main/galeria";
+import type { Preset } from "../main/presets";
+
+export type { Item, Preset, Projeto };
 
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
 
@@ -27,7 +31,19 @@ const api = {
     ler: () => ipcRenderer.invoke("config:ler") as Promise<InfoPasta>,
     escolherPasta: () => ipcRenderer.invoke("config:escolherPasta") as Promise<InfoPasta | null>,
   },
-  abrirPasta: (rel: string) => ipcRenderer.invoke("pasta:abrir", rel) as Promise<string>,
+  galeria: {
+    listar: () => ipcRenderer.invoke("galeria:listar") as Promise<Projeto[]>,
+    aoMudar: (fn: () => void) => {
+      const h = () => fn();
+      ipcRenderer.on("galeria:mudou", h);
+      return () => ipcRenderer.removeListener("galeria:mudou", h);
+    },
+  },
+  presets: { listar: () => ipcRenderer.invoke("presets:listar") as Promise<Preset[]> },
+  arquivo: {
+    mostrar: (rel: string) => ipcRenderer.invoke("arquivo:mostrar", rel) as Promise<void>,
+    absoluto: (rel: string) => ipcRenderer.invoke("arquivo:absoluto", rel) as Promise<string | null>,
+  },
 };
 
 contextBridge.exposeInMainWorld("estudio", api);

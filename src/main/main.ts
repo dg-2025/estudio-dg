@@ -1,12 +1,19 @@
-// Processo principal: janela, terminal, anexos e configuração. O renderer só fala com isto pelo preload (RNF-01).
+// Processo principal: janela, terminal, anexos, galeria, presets e configuração.
+// A tela só fala com isto pelo preload (RNF-01).
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 import { anexarArquivo, salvarBytes } from "./anexos";
+import { registrarEsquema, resolverDentro, tratarProtocolo } from "./arquivos";
 import { lerConfig, pastaExiste, salvarConfig } from "./config";
+import { listarGaleria, vigiarProjetos } from "./galeria";
+import { listarPresets } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
 let janela: BrowserWindow | null = null;
+let sessao: Sessao | null = null;
+let pararVigia: () => void = () => {};
+
 // teste do colar imagem (CT-04): cola um PNG gerado num canvas no terminal, como um Ctrl+V de print
 const TESTE_COLAR = `(async () => {
   const c = document.createElement("canvas"); c.width = 64; c.height = 64;
@@ -15,7 +22,8 @@ const TESTE_COLAR = `(async () => {
   const dt = new DataTransfer(); dt.items.add(new File([blob], "print.png", { type: "image/png" }));
   document.querySelector("#terminal textarea").dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
 })()`;
-let sessao: Sessao | null = null;
+
+registrarEsquema();
 
 function criarJanela() {
   janela = new BrowserWindow({
@@ -32,16 +40,20 @@ function criarJanela() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false, // o preload usa webUtils para ler o caminho do arquivo arrastado
+      backgroundThrottling: !process.env.ESTUDIO_PRINT, // nos prints automáticos a janela fica atrás e não pode parar de pintar
     },
   });
   janela.loadFile(path.join(__dirname, "renderer", "index.html"));
-  // conferência visual: ESTUDIO_PRINT=<arquivo.png> tira um print da janela depois de carregar e fecha
+  // conferência visual: ESTUDIO_PRINT=<arquivo.png> tira um print da janela depois de carregar e fecha;
+  // ESTUDIO_JS roda um trecho na tela antes do print (abrir uma tela, clicar num item)
   const print = process.env.ESTUDIO_PRINT;
   if (print) {
+    janela.webContents.on("console-message", (_e, _nivel, msg) => console.log(`[tela] ${msg}`));
     janela.webContents.once("did-finish-load", () =>
       setTimeout(async () => {
         if (process.env.ESTUDIO_TESTE_COLAR) await janela!.webContents.executeJavaScript(TESTE_COLAR);
-        await new Promise((r) => setTimeout(r, 1500));
+        if (process.env.ESTUDIO_JS) await janela!.webContents.executeJavaScript(process.env.ESTUDIO_JS);
+        await new Promise((r) => setTimeout(r, Number(process.env.ESTUDIO_PRINT_DEPOIS ?? 2500)));
         const img = await janela!.webContents.capturePage();
         fs.writeFileSync(print, img.toPNG());
         app.quit();
@@ -59,11 +71,16 @@ function criarJanela() {
     sessao = null;
     janela = null;
   });
+  vigiar();
 }
 
 const enviar = (canal: string, ...dados: unknown[]) => janela?.webContents.send(canal, ...dados);
+const vigiar = () => {
+  pararVigia();
+  pararVigia = vigiarProjetos(() => enviar("galeria:mudou"));
+};
 
-// ---- terminal
+// ---- terminal (RF-02, RF-05)
 ipcMain.handle("terminal:iniciar", (_e, cols: number, linhas: number) => {
   sessao?.encerrar();
   const { pastaSocialMidia } = lerConfig();
@@ -77,6 +94,15 @@ ipcMain.on("terminal:redimensionar", (_e, c: number, l: number) => sessao?.redim
 ipcMain.handle("anexo:bytes", (_e, bytes: Uint8Array, tipo: string) => salvarBytes(lerConfig().pastaSocialMidia, bytes, tipo));
 ipcMain.handle("anexo:arquivo", (_e, origem: string) => anexarArquivo(lerConfig().pastaSocialMidia, origem));
 
+// ---- galeria e presets (RF-20 a RF-27)
+ipcMain.handle("galeria:listar", () => listarGaleria());
+ipcMain.handle("presets:listar", () => listarPresets(listarGaleria()));
+ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
+  const abs = resolverDentro(rel);
+  if (abs) shell.showItemInFolder(abs);
+});
+ipcMain.handle("arquivo:absoluto", (_e, rel: string) => resolverDentro(rel));
+
 // ---- configuração (RF-06)
 ipcMain.handle("config:ler", () => {
   const c = lerConfig();
@@ -87,9 +113,12 @@ ipcMain.handle("config:escolherPasta", async () => {
   const r = await dialog.showOpenDialog(janela, { title: "Pasta do Social-Midia", properties: ["openDirectory"], defaultPath: lerConfig().pastaSocialMidia });
   if (r.canceled || !r.filePaths[0]) return null;
   const c = salvarConfig({ pastaSocialMidia: r.filePaths[0] });
+  vigiar();
   return { ...c, existe: pastaExiste(c.pastaSocialMidia) };
 });
-ipcMain.handle("pasta:abrir", (_e, rel: string) => shell.openPath(path.join(lerConfig().pastaSocialMidia, rel)));
 
-app.whenReady().then(criarJanela);
+app.whenReady().then(() => {
+  tratarProtocolo();
+  criarJanela();
+});
 app.on("window-all-closed", () => app.quit());

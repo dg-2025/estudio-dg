@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.1 |
+| **Versão do documento** | 1.2 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -14,6 +14,7 @@
 |---|---|---|---|
 | 1.0 | 15/11/2026 | Claude Code | Criação do documento com o plano E-01 (seis sprints) aprovado na conversa. |
 | 1.1 | 16/11/2026 | Claude Code | E-01/S01: janela com menu lateral e visual por tokens, terminal com o Claude Code na pasta do Social-Midia (node-pty + xterm.js), imagem colada ou arrastada vira anexo em `.estudio/anexos/`, painel que abre, fecha, muda de largura e reinicia, pasta configurável. Testado: `npm run typecheck` e `npm run build` sem erro; CT-01, CT-02 e CT-04 conferidos com print automático da janela (`ESTUDIO_PRINT`, `ESTUDIO_TESTE_COLAR`); CT-03, CT-05 e CT-06 pendentes de teste manual do Daniel. SQL: nenhum. |
+| 1.2 | 16/11/2026 | Claude Code | E-01/S02: galeria (capas, carrosséis lâmina por lâmina, reels tocando, folhas) lida de `projetos/*/3-final`, com filtros, atualização ao vivo quando algo muda e visualizador em tela cheia (Mandar pro Claude, Mostrar na pasta, navegação por teclado); vitrine dos 25 presets do motor de posts com exemplos renderizados e "Pedir um novo"; protocolo `estudio://` com miniaturas em cache. Testado: `npm run typecheck` e `npm run build` sem erro; CT-20 a CT-24 conferidos com print automático (galeria 38 peças em 4 projetos, carrossel na 2ª lâmina, presets). SQL: nenhum. |
 
 ---
 
@@ -84,6 +85,8 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Janela com menu lateral, tela de início e visual próprio (RF-01).
 - Terminal com o Claude Code na pasta do Social-Midia, com imagem colada ou arrastada (RF-02 a RF-05).
 - Pasta do Social-Midia configurável (RF-06).
+- Galeria do que já foi feito e visualizador em tela cheia (RF-20 a RF-24).
+- Vitrine dos presets do motor de posts (RF-25 a RF-27).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -107,7 +110,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada em andamento. Próxima: E-01/S02 (galeria e presets), aguardando o ok do Daniel na S01.
+**Em andamento:** E-01/S03 (biblioteca, Pixabay e Voicebox).
 
 #### E-01 — Estúdio no desktop (aprovada em 15/11/2026)
 
@@ -126,7 +129,6 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 
 | Sprint | Entrega | Depende de | Testes | Status |
 |---|---|---|---|---|
-| S02 | Galeria (capas, carrosséis com lâminas, reels tocando) e vitrine dos presets | S01 | — | pendente |
 | S03 | Biblioteca de fotos e recortes, busca no Pixabay com miniaturas, status do Voicebox | S01 | — | pendente |
 | S04 | Agenda de postagens (calendário com miniaturas) | S02, P-03 | — | pendente |
 | S05 | Publicação automática pela API oficial da Meta | S04, P-01, P-02 | — | pendente |
@@ -152,6 +154,14 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RF-04 | Imagem colada (Ctrl+V) no terminal é salva e o caminho vai para o terminal | Alta | `src/renderer/terminal.ts:59`, `src/main/anexos.ts:28` | Implementado |
 | RF-05 | Abrir, fechar e mudar a largura do painel do terminal e reiniciar a sessão | Média | `src/renderer/app.ts:108` | Implementado |
 | RF-06 | Pasta do Social-Midia configurável, guardada no `config.json` do app | Média | `src/main/main.ts:85`, `src/main/config.ts` | Implementado |
+| RF-20 | Galeria lê `projetos/*/3-final` e mostra capas, carrosséis (pasta com 01.png…), reels e folhas, por projeto e do mais novo para o mais antigo | Alta | `src/main/galeria.ts:60` | Implementado |
+| RF-21 | Filtro por tipo (Tudo, Capas, Carrosséis, Reels, Folhas) com contagem | Média | `src/renderer/telas/galeria.ts:29` | Implementado |
+| RF-22 | Visualizador em tela cheia: carrossel lâmina por lâmina (setas, pontos, teclado), reel tocando, peça anterior/próxima | Alta | `src/renderer/visualizador.ts:16` | Implementado |
+| RF-23 | Mandar pro Claude: escreve no terminal o caminho da peça (pasta do carrossel ou arquivo), sem Enter; Mostrar na pasta | Alta | `src/renderer/util.ts:59`, `src/main/main.ts:100` | Implementado |
+| RF-24 | Galeria ao vivo: mudança em `projetos/` atualiza a tela aberta ou marca o menu | Média | `src/main/galeria.ts:81`, `src/renderer/app.ts:69` | Implementado |
+| RF-25 | Presets: modelos lidos do `registro.ts` do motor de posts, agrupados (camadas, capas, carrosséis) | Alta | `src/main/presets.ts:11` | Implementado |
+| RF-26 | Exemplos de cada preset: JSONs de `src/data/posts` cujo resultado está na galeria; sem isso, a imagem do catálogo antigo | Média | `src/main/presets.ts:49` | Implementado |
+| RF-27 | Pedir um novo: começa no terminal "faz um carrossel no preset X sobre " | Média | `src/renderer/telas/presets.ts:30` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -199,6 +209,8 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RN-01 | O app nunca apaga nem move arquivo do Social-Midia; só grava em `.estudio/anexos/`; arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`) | RF-03, RF-04 |
 | RN-02 | `.estudio/` fica fora do git do Social-Midia (`Social-Midia/.gitignore`) | RF-03 |
 | RN-03 | O terminal não herda as variáveis `CLAUDE_CODE*` de quem abriu o app (`src/main/terminal.ts:7`) | RF-02 |
+| RN-04 | O protocolo `estudio://` só entrega arquivo de dentro da pasta do Social-Midia; caminho que sai da raiz devolve 404 (`src/main/arquivos.ts:16`) | RF-20, RF-22 |
+| RN-05 | A faixa inteira do carrossel (PNG largo ao lado da pasta das lâminas) não aparece na galeria (`src/main/galeria.ts:47`) | RF-20 |
 
 ---
 
@@ -232,9 +244,10 @@ flowchart TD
 /build              ícone do app (png e ico)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts
   /preload          preload.ts (ponte com lista fechada de funções)
-  /renderer         index.html, app.ts (menu e telas), terminal.ts (xterm), globais.d.ts
+  /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
+    /telas          galeria.ts, presets.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -258,6 +271,12 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | CT-04 | RF-04 | Colar print | Print da tela, Ctrl+V no terminal | Idem ao CT-03 |
 | CT-05 | RF-05 | Reiniciar | Clicar em Reiniciar | Nova sessão do `claude` |
 | CT-06 | RF-06 | Pasta errada | Configurar pasta que não existe | Aviso e terminal na pasta do usuário |
+| CT-20 | RF-20 | Abrir a galeria | Menu Galeria | Projetos com as peças em grade 3:4 |
+| CT-21 | RF-21 | Filtrar | Clicar em Carrosséis | Só carrosséis, com o número de lâminas no selo |
+| CT-22 | RF-22 | Ver carrossel | Clicar num carrossel e na seta | Lâmina 2 de N, pontos e setas |
+| CT-23 | RF-23 | Mandar pro Claude | No visualizador, Mandar pro Claude | Caminho da pasta no prompt do terminal |
+| CT-24 | RF-24 | Galeria ao vivo | Renderizar algo novo com o Claude | A galeria se atualiza sozinha |
+| CT-25 | RF-25, RF-26, RF-27 | Presets | Menu Presets, clicar num modelo, Pedir um novo | Exemplos no visualizador e o pedido começado no terminal |
 
 ---
 
@@ -276,6 +295,16 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | RN-01 | Só grava em anexos | CT-03, CT-04 | `src/main/anexos.ts:36` | Implementado |
 | RN-02 | `.estudio/` fora do git | CT-03 | `Social-Midia/.gitignore` | Implementado |
 | RN-03 | Terminal sem variáveis herdadas | CT-02 | `src/main/terminal.ts:7` | Implementado |
+| RF-20 | Galeria | CT-20 | `src/main/galeria.ts:60` | Implementado |
+| RF-21 | Filtros | CT-21 | `src/renderer/telas/galeria.ts:29` | Implementado |
+| RF-22 | Visualizador | CT-22 | `src/renderer/visualizador.ts:16` | Implementado |
+| RF-23 | Mandar pro Claude | CT-23 | `src/renderer/util.ts:59` | Implementado |
+| RF-24 | Galeria ao vivo | CT-24 | `src/main/galeria.ts:81` | Implementado |
+| RF-25 | Presets | CT-25 | `src/main/presets.ts:11` | Implementado |
+| RF-26 | Exemplos | CT-25 | `src/main/presets.ts:49` | Implementado |
+| RF-27 | Pedir um novo | CT-25 | `src/renderer/telas/presets.ts:30` | Implementado |
+| RN-04 | Protocolo restrito | CT-20 | `src/main/arquivos.ts:16` | Implementado |
+| RN-05 | Faixa fora da galeria | CT-20 | `src/main/galeria.ts:47` | Implementado |
 
 ---
 

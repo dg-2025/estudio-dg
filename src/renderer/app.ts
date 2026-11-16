@@ -1,84 +1,75 @@
-// Tela principal: menu, telas, pasta do projeto, soltar arquivo e painel do terminal (RF-01, RF-03, RF-05, RF-06).
+// Tela principal: menu, roteamento das telas, pasta do projeto, soltar arquivo e painel do terminal (RF-01, RF-03, RF-05, RF-06).
 import "./estilo/app.css";
+import { telaGaleria } from "./telas/galeria";
+import { telaPresets } from "./telas/presets";
 import { montarTerminal } from "./terminal";
+import { $, avisar, claude, ico } from "./util";
 
-const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-
-// ---------- ícones (traço fino, mesmo desenho em todo o app)
-const ICONES: Record<string, string> = {
-  inicio: '<path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" />',
-  galeria: '<rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" />',
-  presets: '<path d="M12 3l8 4.5-8 4.5-8-4.5z" /><path d="M4 12l8 4.5 8-4.5" /><path d="M4 16.5L12 21l8-4.5" />',
-  biblioteca: '<rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" />',
-  agenda: '<rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4" />',
-  publicar: '<path d="M22 2L11 13" /><path d="M22 2l-7 20-4-9-9-4z" />',
-};
-const ico = (n: string, tam = 18) => `<svg class="ico" viewBox="0 0 24 24" style="width:${tam}px;height:${tam}px">${ICONES[n]}</svg>`;
-
-type Tela = { id: string; nome: string; icone: string; sprint?: string; desc: string };
+type Tela = { id: string; nome: string; icone: string; grupo: "" | "Conteúdo" | "Redes"; sprint?: string; desc: string; render?: (el: HTMLElement) => Promise<void> | void };
 const TELAS: Tela[] = [
-  { id: "inicio", nome: "Início", icone: "inicio", desc: "" },
-  { id: "galeria", nome: "Galeria", icone: "galeria", sprint: "S02", desc: "Capas, carrosséis lâmina por lâmina e reels tocando, tudo que já foi feito, por projeto." },
-  { id: "presets", nome: "Presets", icone: "presets", sprint: "S02", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas." },
-  { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", sprint: "S03", desc: "Suas fotos, recortes e a busca no banco do Pixabay com miniaturas." },
-  { id: "agenda", nome: "Agenda", icone: "agenda", sprint: "S04", desc: "Calendário com as miniaturas do que vai pro ar em cada dia." },
-  { id: "publicar", nome: "Publicação", icone: "publicar", sprint: "S05", desc: "Postagem automática no Instagram pela API oficial da Meta." },
+  { id: "inicio", nome: "Início", icone: "inicio", grupo: "", desc: "", render: (el) => telaInicio(el) },
+  { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Capas, carrosséis lâmina por lâmina e reels tocando, tudo que já foi feito, por projeto.", render: telaGaleria },
+  { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
+  { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", grupo: "Conteúdo", sprint: "S03", desc: "Suas fotos, recortes e a busca no banco do Pixabay com miniaturas." },
+  { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", sprint: "S04", desc: "Calendário com as miniaturas do que vai pro ar em cada dia." },
+  { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", sprint: "S05", desc: "Postagem automática no Instagram pela API oficial da Meta." },
 ];
+let telaAtual = "inicio";
 
-// ---------- aviso rápido
-let tAviso = 0;
-function avisar(t: string) {
-  const a = $("aviso");
-  a.textContent = t;
-  a.classList.add("visivel");
-  clearTimeout(tAviso);
-  tAviso = window.setTimeout(() => a.classList.remove("visivel"), 2200);
-}
-
-// ---------- menu e telas
+// ---------- telas
 function saudacao() {
   const h = new Date().getHours();
   return h >= 5 && h < 12 ? "Bom dia" : h >= 12 && h < 18 ? "Boa tarde" : "Boa noite";
 }
 
-function telaInicio() {
-  const cards = TELAS.filter((t) => t.sprint)
-    .map((t) => `<button class="card" data-ir="${t.id}"><div class="card-ico">${ico(t.icone, 20)}</div><h3>${t.nome}</h3><p>${t.desc}</p><div class="quando">chega na ${t.sprint}</div></button>`)
+function telaInicio(el: HTMLElement) {
+  const cards = TELAS.slice(1)
+    .map((t) => `<button class="card" data-ir="${t.id}"><div class="card-ico">${ico(t.icone, 20)}</div><h3>${t.nome}</h3><p>${t.desc}</p><div class="quando">${t.sprint ? `chega na ${t.sprint}` : "abrir"}</div></button>`)
     .join("");
-  return `
+  el.innerHTML = `
     <div class="tela">
       <h1 class="saudacao">${saudacao()}, <em>Daniel</em>.</h1>
-      <p class="sub">O que a gente cria hoje? Fala com o Claude aí do lado. Tudo o que ele fizer vai aparecer aqui, sem você caçar arquivo em pasta.</p>
+      <p class="sub">O que a gente cria hoje? Fala com o Claude aí do lado. Tudo o que ele fizer aparece aqui, sem você caçar arquivo em pasta.</p>
       <div class="grade">${cards}</div>
       <div class="dica">
         <div class="card-ico">${ico("biblioteca", 20)}</div>
         <div>
           <h4>Mandar imagem pro Claude</h4>
-          <p>Arraste qualquer imagem pra janela ou dê um print e cole com <kbd>Ctrl</kbd> <kbd>V</kbd> no terminal. Ela vai pra conversa e você completa: “faz um carrossel nesse estilo”.</p>
+          <p>Arraste qualquer imagem pra janela ou dê um print e cole com <kbd>Ctrl</kbd> <kbd>V</kbd> no terminal. Na galeria, qualquer peça tem o botão <b>Mandar pro Claude</b>: “muda a cor desse”.</p>
         </div>
       </div>
     </div>`;
 }
 
-function telaEmBreve(t: Tela) {
-  return `<div class="tela"><div class="vazio"><div class="card-ico" style="margin:0 auto">${ico(t.icone, 22)}</div><h2>${t.nome}</h2><p>${t.desc}</p><p style="color:var(--texto-3);margin-top:16px">Chega na ${t.sprint}.</p></div></div>`;
+function telaEmBreve(el: HTMLElement, t: Tela) {
+  el.innerHTML = `<div class="tela"><div class="vazio"><div class="card-ico" style="margin:0 auto">${ico(t.icone, 22)}</div><h2>${t.nome}</h2><p>${t.desc}</p><p style="color:var(--texto-3);margin-top:16px">Chega na ${t.sprint}.</p></div></div>`;
 }
 
-function ir(id: string) {
+export async function ir(id: string) {
   const t = TELAS.find((x) => x.id === id) ?? TELAS[0];
+  telaAtual = t.id;
   document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("ativo", (b as HTMLElement).dataset.id === t.id));
-  $("conteudo").innerHTML = t.id === "inicio" ? telaInicio() : telaEmBreve(t);
-  $("conteudo").querySelectorAll<HTMLElement>("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(b.dataset.ir!)));
+  document.querySelector(`.nav-item[data-id="${t.id}"]`)?.classList.remove("novidade");
+  const el = $("conteudo");
+  el.scrollTop = 0;
+  if (t.render) await t.render(el);
+  else telaEmBreve(el, t);
+  el.querySelectorAll<HTMLElement>("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(b.dataset.ir!)));
 }
 
-$("nav").innerHTML =
-  TELAS.slice(0, 1).map((t) => `<button class="nav-item" data-id="${t.id}">${ico(t.icone)}${t.nome}</button>`).join("") +
-  `<div class="nav-titulo">Conteúdo</div>` +
-  TELAS.slice(1, 4).map((t) => `<button class="nav-item" data-id="${t.id}">${ico(t.icone)}${t.nome}<span class="etiqueta">${t.sprint}</span></button>`).join("") +
-  `<div class="nav-titulo">Redes</div>` +
-  TELAS.slice(4).map((t) => `<button class="nav-item" data-id="${t.id}">${ico(t.icone)}${t.nome}<span class="etiqueta">${t.sprint}</span></button>`).join("");
+let grupo = "";
+$("nav").innerHTML = TELAS.map((t) => {
+  const titulo = t.grupo !== grupo ? `<div class="nav-titulo">${t.grupo}</div>` : "";
+  grupo = t.grupo;
+  return `${titulo}<button class="nav-item" data-id="${t.id}">${ico(t.icone)}${t.nome}${t.sprint ? `<span class="etiqueta">${t.sprint}</span>` : ""}</button>`;
+}).join("");
 $("nav").querySelectorAll<HTMLElement>(".nav-item").forEach((b) => b.addEventListener("click", () => ir(b.dataset.id!)));
-ir("inicio");
+
+// galeria ao vivo: o Claude renderizou algo → atualiza a tela aberta ou marca o menu
+window.estudio.galeria.aoMudar(() => {
+  if (telaAtual === "galeria" || telaAtual === "presets") ir(telaAtual);
+  else document.querySelector('.nav-item[data-id="galeria"]')?.classList.add("novidade");
+});
 
 // ---------- pasta do projeto (RF-06)
 function mostrarPasta(info: { pastaSocialMidia: string; existe: boolean }) {
@@ -92,6 +83,7 @@ $("pasta").addEventListener("click", async () => {
   if (!info) return;
   mostrarPasta(info);
   await painel.reiniciar();
+  ir(telaAtual);
   avisar("Pasta trocada, Claude reiniciado");
 });
 
@@ -103,6 +95,8 @@ const alternar = (abrir: boolean) => {
   $("abrir-terminal").classList.toggle("visivel", !abrir);
   if (abrir) setTimeout(() => (painel.ajustar(), painel.focar()), 260);
 };
+claude.abrir = () => alternar(true);
+claude.escrever = (t) => painel.escreverTexto(t);
 $("recolher").addEventListener("click", () => alternar(false));
 $("abrir-terminal").addEventListener("click", () => alternar(true));
 $("reiniciar").addEventListener("click", () => painel.reiniciar().then(() => avisar("Conversa reiniciada")));
@@ -164,3 +158,6 @@ escolher.addEventListener("change", () => {
   anexar(Array.from(escolher.files ?? []));
   escolher.value = "";
 });
+
+ir("inicio");
+(window as unknown as { estudioIr: typeof ir }).estudioIr = ir; // usado pela conferência visual (ESTUDIO_JS)
