@@ -50,6 +50,8 @@ export function tratarProtocolo() {
       const m = miniatura(abs, Math.min(Number(u.searchParams.get("w") ?? 360), 1600));
       if (m) return new Response(new Uint8Array(m.buf), { headers: { "content-type": m.png ? "image/png" : "image/jpeg", "cache-control": "max-age=31536000" } });
     }
-    return net.fetch(pathToFileURL(abs).toString(), { headers: req.headers });
+    // repassa só o Range (vídeo pulando para frente); os outros cabeçalhos não interessam a um arquivo local
+    const range = req.headers.get("range");
+    return net.fetch(pathToFileURL(abs).toString(), range ? { headers: { range } } : {});
   });
 }

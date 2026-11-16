@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.5 |
+| **Versão do documento** | 1.6 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -18,6 +18,7 @@
 | 1.3 | 16/11/2026 | Claude Code | E-01/S03: biblioteca com as pastas de material (suas fotos, fotos dos posts, recortes com fundo xadrez, vídeos do banco, referências premium e as 726 referências) e busca no Pixabay dentro do app (fotos e vídeos, marca as já usadas, baixa pra biblioteca anotando em `FONTES.md` e `banco-usadas.json`); status do Voicebox no rodapé do menu; miniatura de PNG mantém transparência. Testado: `npm run typecheck` e `npm run build` sem erro; CT-40 a CT-44 com print automático; download real conferido (banco-barbear-6560988.jpg). SQL: nenhum. |
 | 1.4 | 16/11/2026 | Claude Code | E-01/S04: agenda local em `Social-Midia/agenda/agenda.json` (o Claude também agenda editando o arquivo; o app percebe e atualiza), calendário do mês com miniaturas e status, lista de próximos, editor de post (conteúdo da galeria, dia, hora, rascunho/agendado, legenda com contador de 2200 caracteres e 30 hashtags, pedir legenda pro Claude, tirar da agenda com confirmação), botão Agendar no visualizador da galeria. D-06 registrada (P-03 resolvida como local). Testado: `npm run typecheck` e `npm run build` sem erro; CT-60 a CT-64 com print automático; validação conferida (post inválido devolve 3 motivos); post de teste criado e tirado. SQL: nenhum. |
 | 1.5 | 16/11/2026 | Claude Code | E-01/S05: publicação no Instagram pela API oficial da Meta (post, carrossel e reel), com imagem convertida para JPEG e hospedada como foto temporária não publicada da Página (apagada depois), reel por upload resumable, nova tentativa com recorte 4:5 se a Meta recusar a proporção 3:4, link do post gravado na agenda; rodada a cada minuto com a publicação automática ligada (começa desligada) e trava de 6 h para post atrasado; tela de Publicação (conta conectada, passo a passo do que falta, interruptor, fila, erros com Tentar de novo, publicados); Publicar agora no editor. Galeria ao vivo só avisa mudança real. D-07 registrada (P-02: escrito do zero). Testado: `npm run typecheck` e `npm run build` sem erro; CT-80 e CT-85 conferidos (sem configuração devolve as variáveis que faltam; automática começa desligada); CT-81 a CT-84 dependem da conta na Meta (P-01) e ficam pendentes. SQL: nenhum. |
+| 1.6 | 16/11/2026 | Claude Code | E-01/S06: instalador do Windows (NSIS, `npm run instalador` → `release/Estudio-Setup-1.0.0.exe`, 84 MB, atalho na área de trabalho e no Iniciar, escolhe a pasta), node-pty fora do asar, fontes e xterm empacotados pelo esbuild; User-Agent sem acento e protocolo repassando só o Range (o nome "Estúdio" quebrava as requisições no app empacotado). Validação final: `npm run typecheck` e `npm run build` sem erro; app empacotado (`release/win-unpacked`) aberto com print automático: galeria, terminal com o Claude Code e busca no Pixabay funcionando. E-01 concluída. Pendente do Daniel: instalar o `.exe`, CT-03/CT-05/CT-06 na mão e P-01 (conta na Meta) para CT-81 a CT-84. SQL: nenhum. |
 
 ---
 
@@ -94,6 +95,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Status do Voicebox (RF-44).
 - Agenda de postagens com calendário e editor (RF-60 a RF-65).
 - Publicação no Instagram pela API oficial da Meta, manual ou automática (RF-80 a RF-85); teste real depende da P-01.
+- Instalador `.exe` do Windows (RNF-03).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -104,6 +106,8 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.5 Restrições
 - Só Windows (PC do Daniel).
+- A publicação só acontece com o app aberto (D-06) e só depois de configurar a conta na Meta: `META_IG_USER_ID`, `META_ACCESS_TOKEN` e `META_PAGE_ID` no `.env` do Social-Midia (P-01).
+- O instalador não é assinado: o Windows mostra o aviso do SmartScreen na primeira vez ("Mais informações" > "Executar assim mesmo").
 
 ### 2.6 Riscos identificados
 
@@ -113,30 +117,13 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.7 Entregáveis
 - Repositório `estudio-dg` (local, branch `main`).
-- App rodando com `npm start` (o instalador vem na S06).
+- App rodando com `npm start` e instalador `release/Estudio-Setup-1.0.0.exe` (`npm run instalador`).
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-01/S06 (instalador e validação).
+**Em andamento:** nada em andamento (E-01 concluída em 16/11/2026).
 
-#### E-01 — Estúdio no desktop (aprovada em 15/11/2026)
-
-Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude, que mostra o Social-Midia de forma visual e tem o Claude Code num terminal dentro, com a mesma liberdade de hoje (Remotion, Python, Voicebox, Pixabay).
-
-| ID | Decisão / Pendência | Bloqueia |
-|---|---|---|
-| D-01 | Electron + TypeScript, telas em HTML/CSS/TS simples (Daniel não quer React); é o mesmo tipo de app do VS Code. | — |
-| D-02 | O terminal roda o mesmo `claude` de hoje (node-pty + xterm.js), aberto na pasta do Social-Midia. | — |
-| D-03 | Imagem para o Claude: arrastar ou colar na janela; o app salva em `Social-Midia/.estudio/anexos/` e escreve o caminho no terminal. | — |
-| D-04 | Visual no clima do Claude (escuro quente, creme, serifa nos títulos, laranja terroso), sem logo nem nome da Anthropic. | — |
-| D-05 | O app só lê as pastas do Social-Midia; criar e mudar conteúdo é com o Claude Code. | — |
-| P-01 | Business Manager, app na Meta e conta profissional do Instagram do Daniel. | S05 |
-| D-07 | Publicação escrita do zero (resolve a P-02, sem depender do código do GV5 Insight). | — |
-| D-06 | Agenda local em `Social-Midia/agenda/agenda.json` (resolve a P-03 para fechar o plano, pedido "termina aí" de 16/11/2026): só publica com o app aberto; dá para levar para a nuvem depois sem mudar o formato. | — |
-
-| Sprint | Entrega | Depende de | Testes | Status |
-|---|---|---|---|---|
-| S06 | Instalador `.exe` e validação final | S01–S05 | — | pendente |
+Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16/11/2026; decisões D-01 a D-07 em 6.1. Fica com o Daniel a P-01: configurar a conta na Meta para a publicação real (ver 2.5).
 
 #### Ideias soltas (ainda sem conversa)
 
@@ -218,6 +205,8 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 |---|---|---|---|---|
 | RNF-01 | Segurança | Renderer isolado: `contextIsolation` ligado, `nodeIntegration` desligado, ponte só pelo `preload`, links abrem fora, sem navegação, CSP | `src/main/main.ts:32`, `src/preload/preload.ts`, `src/renderer/index.html:5` | Alta |
 | RNF-02 | Usabilidade | Visual por tokens (cor, fonte, espaço) num arquivo só, fontes embutidas (funciona offline) | `src/renderer/estilo/tokens.css` | Média |
+| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.0.0.exe` | Alta |
+| RNF-04 | Compatibilidade | User-Agent sem acento e protocolo repassando só o Range, para o nome "Estúdio" não quebrar requisições | `src/main/main.ts:34`, `src/main/arquivos.ts:53` | Alta |
 
 ---
 
@@ -247,6 +236,18 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 ### 6.1 Visão arquitetural
 Electron com três camadas: processo principal (Node: janela, terminal, arquivos), `preload` (ponte com lista fechada de funções) e renderer (telas em HTML/CSS/TS).
 
+Decisões (E-01, aprovadas pelo Daniel em 15/11/2026):
+
+| ID | Decisão |
+|---|---|
+| D-01 | Electron + TypeScript, telas em HTML/CSS/TS simples (sem React); mesmo tipo de app do VS Code. |
+| D-02 | O terminal roda o mesmo `claude` de sempre (node-pty + xterm.js), aberto na pasta do Social-Midia. |
+| D-03 | Imagem para o Claude: arrastar ou colar; o app salva em `Social-Midia/.estudio/anexos/` e escreve o caminho no terminal. |
+| D-04 | Visual no clima do Claude (escuro quente, creme, serifa nos títulos, laranja terroso), sem logo nem nome da Anthropic. |
+| D-05 | O app lê as pastas do Social-Midia; criar e mudar conteúdo é com o Claude Code (exceções em RN-01). |
+| D-06 | Agenda local em `Social-Midia/agenda/agenda.json`; publica só com o app aberto; dá para levar para a nuvem depois sem mudar o formato. |
+| D-07 | Publicação na Meta escrita do zero, sem depender do código do GV5 Insight. |
+
 ### 6.2 Diagrama de arquitetura (Macro)
 
 ```mermaid
@@ -264,12 +265,14 @@ flowchart TD
 | App | Electron 33, TypeScript 7 |
 | Terminal | @lydell/node-pty 1.2 (binário pronto para Windows), @xterm/xterm 6 + addon-fit |
 | Telas | HTML/CSS/TS sem framework, esbuild 0.28 |
+| Instalador | electron-builder 25 (NSIS) |
 | Fontes | Source Serif 4, Inter, JetBrains Mono (@fontsource, embutidas) |
 
 ### 6.5 Estrutura de Pastas do Projeto
 
 ```text
 /build              ícone do app (png e ico)
+/release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
   /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação)
@@ -279,7 +282,7 @@ flowchart TD
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
-Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUDIO_PRINT=<arquivo.png>` salva um print da janela e fecha; `ESTUDIO_TESTE_COLAR=1` cola uma imagem de teste no terminal antes do print.
+Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `release/Estudio-Setup-<versão>.exe`). Conferência visual sem abrir na mão: `ESTUDIO_PRINT=<arquivo.png>` salva um print da janela e fecha; `ESTUDIO_TESTE_COLAR=1` cola uma imagem de teste no terminal antes do print.
 
 ---
 
@@ -320,6 +323,7 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | CT-83 | RF-83 | Erro | Publicar com token vencido | Status erro com o motivo da Meta (pendente: P-01) |
 | CT-84 | RF-84, RN-10 | Automática | Ligar, agendar para daqui a 2 min | Publica sozinho na hora (pendente: P-01) |
 | CT-85 | RN-09 | Começa desligada | Abrir o app pela primeira vez | Interruptor desligado e travado sem conta |
+| CT-90 | RNF-03, RNF-04 | App empacotado | `npm run instalador`, abrir `release/win-unpacked/Estúdio.exe` | Galeria, terminal com o Claude e Pixabay funcionando |
 
 ---
 
@@ -372,6 +376,8 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | RN-10 | Trava de 6 h | CT-84 | `src/main/meta.ts:194` | Implementado |
 | RN-11 | Recorte 4:5 | CT-81 | `src/main/meta.ts:176` | Implementado |
 | RN-12 | Segredos no .env | CT-80 | `src/main/meta.ts:65` | Implementado |
+| RNF-03 | Instalador | CT-90 | `package.json` (build) | Implementado |
+| RNF-04 | User-Agent ASCII | CT-90 | `src/main/main.ts:34` | Implementado |
 
 ---
 

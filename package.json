@@ -7,7 +7,8 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/build.mjs --dev && electron .",
     "start": "node scripts/build.mjs && electron .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "instalador": "node scripts/build.mjs && electron-builder --win nsis"
   },
   "author": "Daniel",
   "license": "UNLICENSED",
@@ -15,16 +16,49 @@
   "devDependencies": {
     "@types/node": "^26.6.6",
     "electron": "^33.4.11",
+    "electron-builder": "^25.1.8",
     "esbuild": "^0.28.2",
-    "typescript": "^7.0.2"
-  },
-  "dependencies": {
+    "typescript": "^7.0.2",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/source-serif-4": "^5.3.1",
-    "@lydell/node-pty": "^1.2.0-beta.18",
     "@xterm/addon-fit": "^0.11.0",
     "@xterm/xterm": "^6.0.0"
   },
-  "private": true
+  "dependencies": {
+    "@lydell/node-pty": "^1.2.0-beta.18"
+  },
+  "private": true,
+  "productName": "Estúdio",
+  "build": {
+    "appId": "br.dg.estudio",
+    "productName": "Estúdio",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**",
+      "build/icone.png",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "node_modules/@lydell/**"
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icone.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Estúdio",
+      "installerIcon": "build/icone.ico",
+      "uninstallerIcon": "build/icone.ico",
+      "artifactName": "Estudio-Setup-${version}.${ext}"
+    }
+  }
 }

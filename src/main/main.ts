@@ -30,6 +30,8 @@ const TESTE_COLAR = `(async () => {
 })()`;
 
 registrarEsquema();
+// o nome do app tem acento ("Estúdio") e vai no User-Agent; cabeçalho HTTP só aceita ASCII
+app.userAgentFallback = app.userAgentFallback.normalize("NFD").replace(/[^\x20-\x7E]/g, "");
 
 function criarJanela() {
   janela = new BrowserWindow({
