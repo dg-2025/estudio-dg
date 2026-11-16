@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.2 |
+| **Versão do documento** | 1.3 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -15,6 +15,7 @@
 | 1.0 | 15/11/2026 | Claude Code | Criação do documento com o plano E-01 (seis sprints) aprovado na conversa. |
 | 1.1 | 16/11/2026 | Claude Code | E-01/S01: janela com menu lateral e visual por tokens, terminal com o Claude Code na pasta do Social-Midia (node-pty + xterm.js), imagem colada ou arrastada vira anexo em `.estudio/anexos/`, painel que abre, fecha, muda de largura e reinicia, pasta configurável. Testado: `npm run typecheck` e `npm run build` sem erro; CT-01, CT-02 e CT-04 conferidos com print automático da janela (`ESTUDIO_PRINT`, `ESTUDIO_TESTE_COLAR`); CT-03, CT-05 e CT-06 pendentes de teste manual do Daniel. SQL: nenhum. |
 | 1.2 | 16/11/2026 | Claude Code | E-01/S02: galeria (capas, carrosséis lâmina por lâmina, reels tocando, folhas) lida de `projetos/*/3-final`, com filtros, atualização ao vivo quando algo muda e visualizador em tela cheia (Mandar pro Claude, Mostrar na pasta, navegação por teclado); vitrine dos 25 presets do motor de posts com exemplos renderizados e "Pedir um novo"; protocolo `estudio://` com miniaturas em cache. Testado: `npm run typecheck` e `npm run build` sem erro; CT-20 a CT-24 conferidos com print automático (galeria 38 peças em 4 projetos, carrossel na 2ª lâmina, presets). SQL: nenhum. |
+| 1.3 | 16/11/2026 | Claude Code | E-01/S03: biblioteca com as pastas de material (suas fotos, fotos dos posts, recortes com fundo xadrez, vídeos do banco, referências premium e as 726 referências) e busca no Pixabay dentro do app (fotos e vídeos, marca as já usadas, baixa pra biblioteca anotando em `FONTES.md` e `banco-usadas.json`); status do Voicebox no rodapé do menu; miniatura de PNG mantém transparência. Testado: `npm run typecheck` e `npm run build` sem erro; CT-40 a CT-44 com print automático; download real conferido (banco-barbear-6560988.jpg). SQL: nenhum. |
 
 ---
 
@@ -87,6 +88,8 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Pasta do Social-Midia configurável (RF-06).
 - Galeria do que já foi feito e visualizador em tela cheia (RF-20 a RF-24).
 - Vitrine dos presets do motor de posts (RF-25 a RF-27).
+- Biblioteca de material e banco do Pixabay dentro do app (RF-40 a RF-43).
+- Status do Voicebox (RF-44).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -110,7 +113,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-01/S03 (biblioteca, Pixabay e Voicebox).
+**Em andamento:** E-01/S04 (agenda).
 
 #### E-01 — Estúdio no desktop (aprovada em 15/11/2026)
 
@@ -129,7 +132,6 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 
 | Sprint | Entrega | Depende de | Testes | Status |
 |---|---|---|---|---|
-| S03 | Biblioteca de fotos e recortes, busca no Pixabay com miniaturas, status do Voicebox | S01 | — | pendente |
 | S04 | Agenda de postagens (calendário com miniaturas) | S02, P-03 | — | pendente |
 | S05 | Publicação automática pela API oficial da Meta | S04, P-01, P-02 | — | pendente |
 | S06 | Instalador `.exe` e validação final | S01–S05 | — | pendente |
@@ -162,6 +164,11 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RF-25 | Presets: modelos lidos do `registro.ts` do motor de posts, agrupados (camadas, capas, carrosséis) | Alta | `src/main/presets.ts:11` | Implementado |
 | RF-26 | Exemplos de cada preset: JSONs de `src/data/posts` cujo resultado está na galeria; sem isso, a imagem do catálogo antigo | Média | `src/main/presets.ts:49` | Implementado |
 | RF-27 | Pedir um novo: começa no terminal "faz um carrossel no preset X sobre " | Média | `src/renderer/telas/presets.ts:30` | Implementado |
+| RF-40 | Biblioteca: seções Suas fotos, Fotos dos posts, Recortes, Vídeos do banco, Referências premium e Referências, lidas das pastas do Social-Midia | Alta | `src/main/biblioteca.ts:49` | Implementado |
+| RF-41 | Grade por seção com miniaturas (recortes em fundo xadrez), vídeo toca ao passar o mouse, visualizador com Mandar pro Claude | Média | `src/renderer/telas/biblioteca.ts:12` | Implementado |
+| RF-42 | Busca no Pixabay (fotos ou vídeos, em português), marcando as já usadas | Alta | `src/main/pixabay.ts:57`, `src/renderer/telas/biblioteca.ts:60` | Implementado |
+| RF-43 | Baixar do Pixabay pra biblioteca (foto em `public/posts/fotos`, vídeo em `public/broll/banco`) com registro em `FONTES.md` e `banco-usadas.json` | Alta | `src/main/pixabay.ts:84`, `src/renderer/telas/biblioteca.ts:111` | Implementado |
+| RF-44 | Status do Voicebox (127.0.0.1:17493) no rodapé do menu, atualizado a cada 30 s | Baixa | `src/main/servicos.ts:15`, `src/renderer/app.ts:76` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -206,11 +213,12 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 
 | ID | Descrição | Requisitos Relacionados |
 |---|---|---|
-| RN-01 | O app nunca apaga nem move arquivo do Social-Midia; só grava em `.estudio/anexos/`; arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`) | RF-03, RF-04 |
+| RN-01 | O app nunca apaga nem move arquivo do Social-Midia. Só cria arquivo em `.estudio/anexos/` (imagens pro Claude) e, quando o Daniel manda baixar do banco, em `public/posts/fotos` ou `public/broll/banco` com o registro (`FONTES.md`, `banco-usadas.json`); arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`, `src/main/pixabay.ts:84`) | RF-03, RF-04, RF-43 |
 | RN-02 | `.estudio/` fica fora do git do Social-Midia (`Social-Midia/.gitignore`) | RF-03 |
 | RN-03 | O terminal não herda as variáveis `CLAUDE_CODE*` de quem abriu o app (`src/main/terminal.ts:7`) | RF-02 |
 | RN-04 | O protocolo `estudio://` só entrega arquivo de dentro da pasta do Social-Midia; caminho que sai da raiz devolve 404 (`src/main/arquivos.ts:16`) | RF-20, RF-22 |
 | RN-05 | A faixa inteira do carrossel (PNG largo ao lado da pasta das lâminas) não aparece na galeria (`src/main/galeria.ts:47`) | RF-20 |
+| RN-06 | A chave do Pixabay só é lida no processo principal (do `.env` do Social-Midia) e nunca vai pra tela; o download só aceita endereços do pixabay.com (`src/main/pixabay.ts:84`) | RF-42, RF-43 |
 
 ---
 
@@ -244,10 +252,10 @@ flowchart TD
 /build              ícone do app (png e ico)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox)
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
-    /telas          galeria.ts, presets.ts
+    /telas          galeria.ts, presets.ts, biblioteca.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -277,6 +285,10 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | CT-23 | RF-23 | Mandar pro Claude | No visualizador, Mandar pro Claude | Caminho da pasta no prompt do terminal |
 | CT-24 | RF-24 | Galeria ao vivo | Renderizar algo novo com o Claude | A galeria se atualiza sozinha |
 | CT-25 | RF-25, RF-26, RF-27 | Presets | Menu Presets, clicar num modelo, Pedir um novo | Exemplos no visualizador e o pedido começado no terminal |
+| CT-40 | RF-40, RF-41 | Ver recortes | Biblioteca > Recortes | Recortes em fundo xadrez |
+| CT-42 | RF-42 | Buscar no banco | Biblioteca > Banco Pixabay, "barbearia" | Resultados com as já usadas marcadas |
+| CT-43 | RF-43 | Baixar | Abrir um resultado e Baixar pra biblioteca | Arquivo em `public/posts/fotos`, linha no `FONTES.md`, id no `banco-usadas.json` |
+| CT-44 | RF-44 | Voicebox | Abrir o app com o Voicebox fechado e aberto | Rodapé mostra desligado / ligado |
 
 ---
 
@@ -305,6 +317,12 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | RF-27 | Pedir um novo | CT-25 | `src/renderer/telas/presets.ts:30` | Implementado |
 | RN-04 | Protocolo restrito | CT-20 | `src/main/arquivos.ts:16` | Implementado |
 | RN-05 | Faixa fora da galeria | CT-20 | `src/main/galeria.ts:47` | Implementado |
+| RF-40 | Biblioteca | CT-40 | `src/main/biblioteca.ts:49` | Implementado |
+| RF-41 | Grade da biblioteca | CT-40 | `src/renderer/telas/biblioteca.ts:12` | Implementado |
+| RF-42 | Busca no Pixabay | CT-42 | `src/main/pixabay.ts:57` | Implementado |
+| RF-43 | Baixar do Pixabay | CT-43 | `src/main/pixabay.ts:84` | Implementado |
+| RF-44 | Status do Voicebox | CT-44 | `src/main/servicos.ts:15` | Implementado |
+| RN-06 | Chave só no processo principal | CT-42 | `src/main/pixabay.ts:84` | Implementado |
 
 ---
 

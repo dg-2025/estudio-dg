@@ -1,5 +1,6 @@
 // Tela principal: menu, roteamento das telas, pasta do projeto, soltar arquivo e painel do terminal (RF-01, RF-03, RF-05, RF-06).
 import "./estilo/app.css";
+import { telaBiblioteca } from "./telas/biblioteca";
 import { telaGaleria } from "./telas/galeria";
 import { telaPresets } from "./telas/presets";
 import { montarTerminal } from "./terminal";
@@ -10,7 +11,7 @@ const TELAS: Tela[] = [
   { id: "inicio", nome: "Início", icone: "inicio", grupo: "", desc: "", render: (el) => telaInicio(el) },
   { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Capas, carrosséis lâmina por lâmina e reels tocando, tudo que já foi feito, por projeto.", render: telaGaleria },
   { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
-  { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", grupo: "Conteúdo", sprint: "S03", desc: "Suas fotos, recortes e a busca no banco do Pixabay com miniaturas." },
+  { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", grupo: "Conteúdo", desc: "Suas fotos, recortes, vídeos e referências, e a busca no banco do Pixabay.", render: telaBiblioteca },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", sprint: "S04", desc: "Calendário com as miniaturas do que vai pro ar em cada dia." },
   { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", sprint: "S05", desc: "Postagem automática no Instagram pela API oficial da Meta." },
 ];
@@ -70,6 +71,16 @@ window.estudio.galeria.aoMudar(() => {
   if (telaAtual === "galeria" || telaAtual === "presets") ir(telaAtual);
   else document.querySelector('.nav-item[data-id="galeria"]')?.classList.add("novidade");
 });
+
+// ---------- serviços locais (RF-44): Voicebox
+async function atualizarServicos() {
+  const lista = await window.estudio.servicos.status();
+  $("servicos").innerHTML = lista
+    .map((s) => `<div class="servico ${s.ligado ? "" : "desligado"}" title="${s.endereco}">${ico("voz", 15)}<span>${s.nome}</span><span class="servico-estado">${s.ligado ? "ligado" : "desligado"}</span></div>`)
+    .join("");
+}
+atualizarServicos();
+setInterval(atualizarServicos, 30000);
 
 // ---------- pasta do projeto (RF-06)
 function mostrarPasta(info: { pastaSocialMidia: string; existe: boolean }) {

@@ -25,17 +25,19 @@ const pastaMini = () => {
   return p;
 };
 
-function miniatura(abs: string, largura: number): Buffer | null {
+function miniatura(abs: string, largura: number): { buf: Buffer; png: boolean } | null {
   const st = fs.statSync(abs);
+  const png = /\.png$/i.test(abs); // PNG mantém a transparência (recortes)
   const chave = crypto.createHash("sha1").update(`${abs}|${st.mtimeMs}|${largura}`).digest("hex");
-  const cache = path.join(pastaMini(), `${chave}.jpg`);
-  if (fs.existsSync(cache)) return fs.readFileSync(cache);
+  const cache = path.join(pastaMini(), `${chave}.${png ? "png" : "jpg"}`);
+  if (fs.existsSync(cache)) return { buf: fs.readFileSync(cache), png };
   const img = nativeImage.createFromPath(abs);
   if (img.isEmpty()) return null;
   const { width } = img.getSize();
-  const jpg = (width > largura ? img.resize({ width: largura, quality: "good" }) : img).toJPEG(84);
-  fs.writeFileSync(cache, jpg);
-  return jpg;
+  const menor = width > largura ? img.resize({ width: largura, quality: "good" }) : img;
+  const buf = png ? menor.toPNG() : menor.toJPEG(84);
+  fs.writeFileSync(cache, buf);
+  return { buf, png };
 }
 
 export function tratarProtocolo() {
@@ -45,8 +47,8 @@ export function tratarProtocolo() {
     const abs = resolverDentro(rel);
     if (!abs || !fs.existsSync(abs)) return new Response("não encontrado", { status: 404 });
     if (u.hostname === "mini") {
-      const buf = miniatura(abs, Math.min(Number(u.searchParams.get("w") ?? 360), 1600));
-      if (buf) return new Response(new Uint8Array(buf), { headers: { "content-type": "image/jpeg", "cache-control": "max-age=31536000" } });
+      const m = miniatura(abs, Math.min(Number(u.searchParams.get("w") ?? 360), 1600));
+      if (m) return new Response(new Uint8Array(m.buf), { headers: { "content-type": m.png ? "image/png" : "image/jpeg", "cache-control": "max-age=31536000" } });
     }
     return net.fetch(pathToFileURL(abs).toString(), { headers: req.headers });
   });

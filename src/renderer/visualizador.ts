@@ -8,6 +8,8 @@ export type Midia = {
   rel: string; // arquivo principal
   pastaRel?: string; // carrossel: pasta das lâminas
   laminas?: string[];
+  url?: string; // mídia de fora (Pixabay): usa este endereço e não mostra as ações de arquivo local
+  video?: boolean;
 };
 export type Acao = { nome: string; icone: string; principal?: boolean; fazer: (m: Midia) => void };
 
@@ -21,14 +23,17 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
   let atual = m;
   let lam = 0;
 
-  const acoes: Acao[] = [
-    { nome: "Mandar pro Claude", icone: "claude", principal: true, fazer: (x) => mandarProClaude(x.pastaRel ?? x.rel) },
-    ...acoesExtras,
-    { nome: "Mostrar na pasta", icone: "pasta", fazer: (x) => window.estudio.arquivo.mostrar(x.laminas ? x.laminas[lam] : x.rel) },
-  ];
+  const acoes: Acao[] = m.url
+    ? acoesExtras
+    : [
+        { nome: "Mandar pro Claude", icone: "claude", principal: !acoesExtras.some((a) => a.principal), fazer: (x) => mandarProClaude(x.pastaRel ?? x.rel) },
+        ...acoesExtras,
+        { nome: "Mostrar na pasta", icone: "pasta", fazer: (x) => window.estudio.arquivo.mostrar(x.laminas ? x.laminas[lam] : x.rel) },
+      ];
 
   const palco = () => {
-    if (atual.tipo === "reel") return `<video class="visual-midia" src="${urlArquivo(atual.rel)}" controls autoplay playsinline></video>`;
+    const src = atual.url ?? urlArquivo(atual.rel);
+    if (atual.tipo === "reel" || atual.video) return `<video class="visual-midia" src="${src}" controls autoplay playsinline loop></video>`;
     if (atual.laminas?.length) {
       const n = atual.laminas.length;
       return `
@@ -39,7 +44,7 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
         </div>
         <div class="visual-pontos">${atual.laminas.map((_, i) => `<button class="${i === lam ? "ativo" : ""}" data-l="${i}"></button>`).join("")}</div>`;
     }
-    return `<img class="visual-midia ${atual.tipo === "folha" ? "folha" : ""}" src="${urlArquivo(atual.rel)}" alt="" />`;
+    return `<img class="visual-midia ${atual.tipo === "folha" ? "folha" : ""}" src="${src}" alt="" />`;
   };
 
   const desenhar = () => {

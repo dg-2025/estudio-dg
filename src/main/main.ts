@@ -6,7 +6,10 @@ import path from "node:path";
 import { anexarArquivo, salvarBytes } from "./anexos";
 import { registrarEsquema, resolverDentro, tratarProtocolo } from "./arquivos";
 import { lerConfig, pastaExiste, salvarConfig } from "./config";
+import { listarBiblioteca } from "./biblioteca";
 import { listarGaleria, vigiarProjetos } from "./galeria";
+import { baixar, buscar, type Resultado, temChave } from "./pixabay";
+import { statusServicos } from "./servicos";
 import { listarPresets } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
@@ -102,6 +105,13 @@ ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
   if (abs) shell.showItemInFolder(abs);
 });
 ipcMain.handle("arquivo:absoluto", (_e, rel: string) => resolverDentro(rel));
+
+// ---- biblioteca, banco do Pixabay e serviços (RF-40 a RF-44)
+ipcMain.handle("biblioteca:listar", () => listarBiblioteca());
+ipcMain.handle("pixabay:temChave", () => temChave());
+ipcMain.handle("pixabay:buscar", (_e, termo: string, tipo: "foto" | "video", pagina: number) => buscar(String(termo).slice(0, 100), tipo === "video" ? "video" : "foto", Number(pagina) || 1));
+ipcMain.handle("pixabay:baixar", (_e, r: Resultado, termo: string) => baixar(r, String(termo).slice(0, 100)));
+ipcMain.handle("servicos:status", () => statusServicos());
 
 // ---- configuração (RF-06)
 ipcMain.handle("config:ler", () => {

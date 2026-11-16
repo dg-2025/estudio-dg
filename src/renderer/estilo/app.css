@@ -180,3 +180,31 @@ code { font-family: var(--mono); font-size: 12px; background: var(--painel-2); p
 .visual-nav { display: flex; gap: var(--e2); margin-top: auto; }
 .visual-nav .botao { flex: 1; }
 .visual-dica { margin: var(--e3) 0 0; color: var(--texto-3); font-size: 12px; }
+
+/* ---------- biblioteca ---------- */
+.bib-desc { color: var(--texto-2); margin: 0 0 var(--e4); font-size: 13px; }
+.aviso-chave { color: var(--aviso); }
+.perfil.biblioteca { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.perfil.biblioteca .tile { aspect-ratio: 1; }
+.perfil.xadrez .tile { background: repeating-conic-gradient(#2b2926 0% 25%, #33312d 0% 50%) 50% / 18px 18px; }
+.perfil.xadrez .tile img { object-fit: contain; padding: 6px; }
+.busca { display: flex; gap: var(--e2); align-items: center; margin-bottom: var(--e3); flex-wrap: wrap; }
+.busca-campo { flex: 1; min-width: 260px; display: flex; align-items: center; gap: var(--e2); padding: 0 var(--e4); height: 44px; border-radius: var(--raio); background: var(--painel); border: 1px solid var(--borda-forte); color: var(--texto-3); }
+.busca-campo:focus-within { border-color: var(--acento); }
+.busca-campo input { flex: 1; background: none; border: 0; outline: 0; color: var(--texto); font: inherit; font-size: 15px; user-select: text; }
+.alternar { display: flex; padding: 3px; border-radius: var(--raio); background: var(--painel); border: 1px solid var(--borda); }
+.alternar button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 7px; color: var(--texto-2); }
+.alternar button.ativo { background: var(--painel-3); color: var(--texto); }
+.busca .botao { height: 44px; }
+.resultados { columns: 4 200px; column-gap: 8px; }
+.resultado { position: relative; display: block; width: 100%; margin: 0 0 8px; padding: 0; border-radius: 8px; overflow: hidden; break-inside: avoid; background: var(--painel); }
+.resultado img { width: 100%; display: block; transition: transform var(--medio); }
+.resultado:hover img { transform: scale(1.03); }
+.selo.usada { left: 8px; right: auto; background: rgba(127, 182, 133, 0.9); color: #10200f; }
+
+/* serviços no rodapé do menu */
+.servico { display: flex; align-items: center; gap: var(--e2); padding: 6px var(--e3); color: var(--texto-2); font-size: 12px; }
+.servico .ico { color: var(--ok); }
+.servico.desligado .ico { color: var(--texto-3); }
+.servico-estado { margin-left: auto; font-size: 11px; color: var(--ok); }
+.servico.desligado .servico-estado { color: var(--texto-3); }

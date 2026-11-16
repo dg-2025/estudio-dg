@@ -1,9 +1,12 @@
 // Ponte entre a tela e o Node: só estas funções existem do lado da tela (RNF-01).
 import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { Item, Projeto } from "../main/galeria";
+import type { Secao } from "../main/biblioteca";
+import type { Resultado } from "../main/pixabay";
 import type { Preset } from "../main/presets";
+import type { Status } from "../main/servicos";
 
-export type { Item, Preset, Projeto };
+export type { Item, Preset, Projeto, Resultado, Secao, Status };
 
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
 
@@ -40,6 +43,13 @@ const api = {
     },
   },
   presets: { listar: () => ipcRenderer.invoke("presets:listar") as Promise<Preset[]> },
+  biblioteca: { listar: () => ipcRenderer.invoke("biblioteca:listar") as Promise<Secao[]> },
+  pixabay: {
+    temChave: () => ipcRenderer.invoke("pixabay:temChave") as Promise<boolean>,
+    buscar: (termo: string, tipo: "foto" | "video", pagina = 1) => ipcRenderer.invoke("pixabay:buscar", termo, tipo, pagina) as Promise<{ total: number; itens: Resultado[]; erro?: string }>,
+    baixar: (r: Resultado, termo: string) => ipcRenderer.invoke("pixabay:baixar", r, termo) as Promise<{ rel: string } | { erro: string }>,
+  },
+  servicos: { status: () => ipcRenderer.invoke("servicos:status") as Promise<Status[]> },
   arquivo: {
     mostrar: (rel: string) => ipcRenderer.invoke("arquivo:mostrar", rel) as Promise<void>,
     absoluto: (rel: string) => ipcRenderer.invoke("arquivo:absoluto", rel) as Promise<string | null>,
