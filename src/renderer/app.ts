@@ -1,7 +1,8 @@
 // Tela principal: menu, roteamento das telas, pasta do projeto, soltar arquivo e painel do terminal (RF-01, RF-03, RF-05, RF-06).
 import "./estilo/app.css";
+import { abrirEditor, telaAgenda } from "./telas/agenda";
 import { telaBiblioteca } from "./telas/biblioteca";
-import { telaGaleria } from "./telas/galeria";
+import { acoesGaleria, telaGaleria } from "./telas/galeria";
 import { telaPresets } from "./telas/presets";
 import { montarTerminal } from "./terminal";
 import { $, avisar, claude, ico } from "./util";
@@ -12,7 +13,7 @@ const TELAS: Tela[] = [
   { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Capas, carrosséis lâmina por lâmina e reels tocando, tudo que já foi feito, por projeto.", render: telaGaleria },
   { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
   { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", grupo: "Conteúdo", desc: "Suas fotos, recortes, vídeos e referências, e a busca no banco do Pixabay.", render: telaBiblioteca },
-  { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", sprint: "S04", desc: "Calendário com as miniaturas do que vai pro ar em cada dia." },
+  { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
   { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", sprint: "S05", desc: "Postagem automática no Instagram pela API oficial da Meta." },
 ];
 let telaAtual = "inicio";
@@ -70,6 +71,20 @@ $("nav").querySelectorAll<HTMLElement>(".nav-item").forEach((b) => b.addEventLis
 window.estudio.galeria.aoMudar(() => {
   if (telaAtual === "galeria" || telaAtual === "presets") ir(telaAtual);
   else document.querySelector('.nav-item[data-id="galeria"]')?.classList.add("novidade");
+});
+
+// agenda ao vivo (o Claude escreveu no agenda.json) e "Agendar" no visualizador da galeria
+window.estudio.agenda.aoMudar(() => {
+  if (telaAtual === "agenda") ir("agenda");
+});
+acoesGaleria.push({
+  nome: "Agendar",
+  icone: "agenda",
+  fazer: (m) => {
+    if (m.tipo === "folha") return avisar("Folha de catálogo não é post");
+    document.querySelector(".visual")?.remove();
+    abrirEditor({ formato: m.tipo === "carrossel" ? "carrossel" : m.tipo === "reel" ? "reel" : "post", arquivos: m.laminas ?? [m.rel] }, () => ir("agenda"));
+  },
 });
 
 // ---------- serviços locais (RF-44): Voicebox

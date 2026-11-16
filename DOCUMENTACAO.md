@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.3 |
+| **Versão do documento** | 1.4 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -16,6 +16,7 @@
 | 1.1 | 16/11/2026 | Claude Code | E-01/S01: janela com menu lateral e visual por tokens, terminal com o Claude Code na pasta do Social-Midia (node-pty + xterm.js), imagem colada ou arrastada vira anexo em `.estudio/anexos/`, painel que abre, fecha, muda de largura e reinicia, pasta configurável. Testado: `npm run typecheck` e `npm run build` sem erro; CT-01, CT-02 e CT-04 conferidos com print automático da janela (`ESTUDIO_PRINT`, `ESTUDIO_TESTE_COLAR`); CT-03, CT-05 e CT-06 pendentes de teste manual do Daniel. SQL: nenhum. |
 | 1.2 | 16/11/2026 | Claude Code | E-01/S02: galeria (capas, carrosséis lâmina por lâmina, reels tocando, folhas) lida de `projetos/*/3-final`, com filtros, atualização ao vivo quando algo muda e visualizador em tela cheia (Mandar pro Claude, Mostrar na pasta, navegação por teclado); vitrine dos 25 presets do motor de posts com exemplos renderizados e "Pedir um novo"; protocolo `estudio://` com miniaturas em cache. Testado: `npm run typecheck` e `npm run build` sem erro; CT-20 a CT-24 conferidos com print automático (galeria 38 peças em 4 projetos, carrossel na 2ª lâmina, presets). SQL: nenhum. |
 | 1.3 | 16/11/2026 | Claude Code | E-01/S03: biblioteca com as pastas de material (suas fotos, fotos dos posts, recortes com fundo xadrez, vídeos do banco, referências premium e as 726 referências) e busca no Pixabay dentro do app (fotos e vídeos, marca as já usadas, baixa pra biblioteca anotando em `FONTES.md` e `banco-usadas.json`); status do Voicebox no rodapé do menu; miniatura de PNG mantém transparência. Testado: `npm run typecheck` e `npm run build` sem erro; CT-40 a CT-44 com print automático; download real conferido (banco-barbear-6560988.jpg). SQL: nenhum. |
+| 1.4 | 16/11/2026 | Claude Code | E-01/S04: agenda local em `Social-Midia/agenda/agenda.json` (o Claude também agenda editando o arquivo; o app percebe e atualiza), calendário do mês com miniaturas e status, lista de próximos, editor de post (conteúdo da galeria, dia, hora, rascunho/agendado, legenda com contador de 2200 caracteres e 30 hashtags, pedir legenda pro Claude, tirar da agenda com confirmação), botão Agendar no visualizador da galeria. D-06 registrada (P-03 resolvida como local). Testado: `npm run typecheck` e `npm run build` sem erro; CT-60 a CT-64 com print automático; validação conferida (post inválido devolve 3 motivos); post de teste criado e tirado. SQL: nenhum. |
 
 ---
 
@@ -90,6 +91,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Vitrine dos presets do motor de posts (RF-25 a RF-27).
 - Biblioteca de material e banco do Pixabay dentro do app (RF-40 a RF-43).
 - Status do Voicebox (RF-44).
+- Agenda de postagens com calendário e editor (RF-60 a RF-65).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -113,7 +115,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-01/S04 (agenda).
+**Em andamento:** E-01/S05 (publicação na Meta).
 
 #### E-01 — Estúdio no desktop (aprovada em 15/11/2026)
 
@@ -128,12 +130,11 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | D-05 | O app só lê as pastas do Social-Midia; criar e mudar conteúdo é com o Claude Code. | — |
 | P-01 | Business Manager, app na Meta e conta profissional do Instagram do Daniel. | S05 |
 | P-02 | Se pode reaproveitar a lógica de publicação do GV5 Insight ou se escreve do zero. | S05 |
-| P-03 | Agenda local (só publica com o PC ligado) ou na nuvem. | S04, S05 |
+| D-06 | Agenda local em `Social-Midia/agenda/agenda.json` (resolve a P-03 para fechar o plano, pedido "termina aí" de 16/11/2026): só publica com o app aberto; dá para levar para a nuvem depois sem mudar o formato. | — |
 
 | Sprint | Entrega | Depende de | Testes | Status |
 |---|---|---|---|---|
-| S04 | Agenda de postagens (calendário com miniaturas) | S02, P-03 | — | pendente |
-| S05 | Publicação automática pela API oficial da Meta | S04, P-01, P-02 | — | pendente |
+| S05 | Publicação automática pela API oficial da Meta | S04, P-01, P-02 | CT-80 a CT-84 | pendente |
 | S06 | Instalador `.exe` e validação final | S01–S05 | — | pendente |
 
 #### Ideias soltas (ainda sem conversa)
@@ -169,6 +170,12 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RF-42 | Busca no Pixabay (fotos ou vídeos, em português), marcando as já usadas | Alta | `src/main/pixabay.ts:57`, `src/renderer/telas/biblioteca.ts:60` | Implementado |
 | RF-43 | Baixar do Pixabay pra biblioteca (foto em `public/posts/fotos`, vídeo em `public/broll/banco`) com registro em `FONTES.md` e `banco-usadas.json` | Alta | `src/main/pixabay.ts:84`, `src/renderer/telas/biblioteca.ts:111` | Implementado |
 | RF-44 | Status do Voicebox (127.0.0.1:17493) no rodapé do menu, atualizado a cada 30 s | Baixa | `src/main/servicos.ts:15`, `src/renderer/app.ts:76` | Implementado |
+| RF-60 | Agenda guardada em `Social-Midia/agenda/agenda.json` (formato: id, quando local AAAA-MM-DDTHH:mm, formato post/carrossel/reel, arquivos, legenda, status) | Alta | `src/main/agenda.ts:33` | Implementado |
+| RF-61 | Calendário do mês (domingo a sábado) com miniaturas e hora de cada post, cor pelo status, navegação de mês e lista de próximos | Alta | `src/renderer/telas/agenda.ts:20` | Implementado |
+| RF-62 | Editor de post: escolher conteúdo da galeria, dia, hora, rascunho ou agendado, legenda com contador | Alta | `src/renderer/telas/agenda.ts:84` | Implementado |
+| RF-63 | Agendar direto do visualizador da galeria | Média | `src/renderer/app.ts:80` | Implementado |
+| RF-64 | Pedir legenda pro Claude: salva como rascunho e escreve no terminal o pedido com o caminho e o id do post | Média | `src/renderer/telas/agenda.ts:182` | Implementado |
+| RF-65 | Agenda ao vivo: mudança no `agenda.json` (inclusive feita pelo Claude) atualiza o calendário | Média | `src/main/agenda.ts:90`, `src/renderer/app.ts:77` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -219,6 +226,8 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RN-04 | O protocolo `estudio://` só entrega arquivo de dentro da pasta do Social-Midia; caminho que sai da raiz devolve 404 (`src/main/arquivos.ts:16`) | RF-20, RF-22 |
 | RN-05 | A faixa inteira do carrossel (PNG largo ao lado da pasta das lâminas) não aparece na galeria (`src/main/galeria.ts:47`) | RF-20 |
 | RN-06 | A chave do Pixabay só é lida no processo principal (do `.env` do Social-Midia) e nunca vai pra tela; o download só aceita endereços do pixabay.com (`src/main/pixabay.ts:84`) | RF-42, RF-43 |
+| RN-07 | Post só é gravado se: data e hora válidas, conteúdo existente dentro do Social-Midia, carrossel com até 10 lâminas, reel com 1 vídeo, legenda até 2200 caracteres e até 30 hashtags (`src/main/agenda.ts:49`) | RF-60, RF-62 |
+| RN-08 | Tirar da agenda pede confirmação e não apaga o conteúdo do post (`src/renderer/telas/agenda.ts:177`, `src/main/agenda.ts:84`) | RF-62 |
 
 ---
 
@@ -252,10 +261,10 @@ flowchart TD
 /build              ícone do app (png e ico)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox)
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
-    /telas          galeria.ts, presets.ts, biblioteca.ts
+    /telas          galeria.ts, presets.ts, biblioteca.ts, agenda.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -289,6 +298,11 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | CT-42 | RF-42 | Buscar no banco | Biblioteca > Banco Pixabay, "barbearia" | Resultados com as já usadas marcadas |
 | CT-43 | RF-43 | Baixar | Abrir um resultado e Baixar pra biblioteca | Arquivo em `public/posts/fotos`, linha no `FONTES.md`, id no `banco-usadas.json` |
 | CT-44 | RF-44 | Voicebox | Abrir o app com o Voicebox fechado e aberto | Rodapé mostra desligado / ligado |
+| CT-60 | RF-60, RN-07 | Post inválido | Salvar sem conteúdo e com data errada | Não grava e mostra os motivos |
+| CT-61 | RF-61 | Calendário | Menu Agenda | Mês atual, hoje marcado, posts com miniatura e hora |
+| CT-62 | RF-62 | Novo post | Novo post, escolher conteúdo, dia, hora, Salvar | Aparece no dia certo |
+| CT-63 | RF-63 | Agendar pela galeria | Abrir peça na galeria > Agendar | Editor já com o conteúdo |
+| CT-64 | RF-65 | Claude agenda | Pedir pro Claude agendar um post no terminal | Calendário atualiza sozinho |
 
 ---
 
@@ -323,6 +337,14 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | RF-43 | Baixar do Pixabay | CT-43 | `src/main/pixabay.ts:84` | Implementado |
 | RF-44 | Status do Voicebox | CT-44 | `src/main/servicos.ts:15` | Implementado |
 | RN-06 | Chave só no processo principal | CT-42 | `src/main/pixabay.ts:84` | Implementado |
+| RF-60 | Arquivo da agenda | CT-60 | `src/main/agenda.ts:33` | Implementado |
+| RF-61 | Calendário | CT-61 | `src/renderer/telas/agenda.ts:20` | Implementado |
+| RF-62 | Editor de post | CT-62 | `src/renderer/telas/agenda.ts:84` | Implementado |
+| RF-63 | Agendar pela galeria | CT-63 | `src/renderer/app.ts:80` | Implementado |
+| RF-64 | Pedir legenda | CT-62 | `src/renderer/telas/agenda.ts:182` | Implementado |
+| RF-65 | Agenda ao vivo | CT-64 | `src/main/agenda.ts:90` | Implementado |
+| RN-07 | Validação do post | CT-60 | `src/main/agenda.ts:49` | Implementado |
+| RN-08 | Tirar da agenda | CT-62 | `src/renderer/telas/agenda.ts:177` | Implementado |
 
 ---
 

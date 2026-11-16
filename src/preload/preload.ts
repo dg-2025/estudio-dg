@@ -1,12 +1,13 @@
 // Ponte entre a tela e o Node: só estas funções existem do lado da tela (RNF-01).
 import { contextBridge, ipcRenderer, webUtils } from "electron";
+import type { Agenda, Post } from "../main/agenda";
 import type { Item, Projeto } from "../main/galeria";
 import type { Secao } from "../main/biblioteca";
 import type { Resultado } from "../main/pixabay";
 import type { Preset } from "../main/presets";
 import type { Status } from "../main/servicos";
 
-export type { Item, Preset, Projeto, Resultado, Secao, Status };
+export type { Agenda, Item, Post, Preset, Projeto, Resultado, Secao, Status };
 
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
 
@@ -48,6 +49,16 @@ const api = {
     temChave: () => ipcRenderer.invoke("pixabay:temChave") as Promise<boolean>,
     buscar: (termo: string, tipo: "foto" | "video", pagina = 1) => ipcRenderer.invoke("pixabay:buscar", termo, tipo, pagina) as Promise<{ total: number; itens: Resultado[]; erro?: string }>,
     baixar: (r: Resultado, termo: string) => ipcRenderer.invoke("pixabay:baixar", r, termo) as Promise<{ rel: string } | { erro: string }>,
+  },
+  agenda: {
+    ler: () => ipcRenderer.invoke("agenda:ler") as Promise<Agenda>,
+    salvar: (p: Post) => ipcRenderer.invoke("agenda:salvar", p) as Promise<{ ok: true; post: Post } | { ok: false; erros: string[] }>,
+    remover: (id: string) => ipcRenderer.invoke("agenda:remover", id) as Promise<void>,
+    aoMudar: (fn: () => void) => {
+      const h = () => fn();
+      ipcRenderer.on("agenda:mudou", h);
+      return () => ipcRenderer.removeListener("agenda:mudou", h);
+    },
   },
   servicos: { status: () => ipcRenderer.invoke("servicos:status") as Promise<Status[]> },
   arquivo: {

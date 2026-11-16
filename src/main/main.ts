@@ -3,6 +3,7 @@
 import { app, BrowserWindow, dialog, ipcMain, shell } from "electron";
 import fs from "node:fs";
 import path from "node:path";
+import { lerAgenda, type Post, removerPost, salvarPost, vigiarAgenda } from "./agenda";
 import { anexarArquivo, salvarBytes } from "./anexos";
 import { registrarEsquema, resolverDentro, tratarProtocolo } from "./arquivos";
 import { lerConfig, pastaExiste, salvarConfig } from "./config";
@@ -16,6 +17,7 @@ import { abrirTerminal, type Sessao } from "./terminal";
 let janela: BrowserWindow | null = null;
 let sessao: Sessao | null = null;
 let pararVigia: () => void = () => {};
+let pararVigiaAgenda: () => void = () => {};
 
 // teste do colar imagem (CT-04): cola um PNG gerado num canvas no terminal, como um Ctrl+V de print
 const TESTE_COLAR = `(async () => {
@@ -81,6 +83,8 @@ const enviar = (canal: string, ...dados: unknown[]) => janela?.webContents.send(
 const vigiar = () => {
   pararVigia();
   pararVigia = vigiarProjetos(() => enviar("galeria:mudou"));
+  pararVigiaAgenda();
+  pararVigiaAgenda = vigiarAgenda(() => enviar("agenda:mudou"));
 };
 
 // ---- terminal (RF-02, RF-05)
@@ -112,6 +116,11 @@ ipcMain.handle("pixabay:temChave", () => temChave());
 ipcMain.handle("pixabay:buscar", (_e, termo: string, tipo: "foto" | "video", pagina: number) => buscar(String(termo).slice(0, 100), tipo === "video" ? "video" : "foto", Number(pagina) || 1));
 ipcMain.handle("pixabay:baixar", (_e, r: Resultado, termo: string) => baixar(r, String(termo).slice(0, 100)));
 ipcMain.handle("servicos:status", () => statusServicos());
+
+// ---- agenda (RF-60 a RF-65)
+ipcMain.handle("agenda:ler", () => lerAgenda());
+ipcMain.handle("agenda:salvar", (_e, p: Post) => salvarPost(p));
+ipcMain.handle("agenda:remover", (_e, id: string) => removerPost(String(id)));
 
 // ---- configuração (RF-06)
 ipcMain.handle("config:ler", () => {
