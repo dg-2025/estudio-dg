@@ -3,7 +3,7 @@ import "./estilo/app.css";
 import { abrirEditor, telaAgenda } from "./telas/agenda";
 import { telaBiblioteca } from "./telas/biblioteca";
 import { telaPublicar } from "./telas/publicar";
-import { acoesGaleria, telaGaleria } from "./telas/galeria";
+import { acoesGaleria, mostrarResultado, telaGaleria } from "./telas/galeria";
 import { telaPresets } from "./telas/presets";
 import { montarTerminal } from "./terminal";
 import { $, avisar, claude, ico } from "./util";
@@ -11,9 +11,9 @@ import { $, avisar, claude, ico } from "./util";
 type Tela = { id: string; nome: string; icone: string; grupo: "" | "Conteúdo" | "Redes"; sprint?: string; desc: string; render?: (el: HTMLElement) => Promise<void> | void };
 const TELAS: Tela[] = [
   { id: "inicio", nome: "Início", icone: "inicio", grupo: "", desc: "", render: (el) => telaInicio(el) },
-  { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Capas, carrosséis lâmina por lâmina e reels tocando, tudo que já foi feito, por projeto.", render: telaGaleria },
+  { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Tudo por dia ou em álbuns, como a galeria do celular. Adicione as suas fotos aqui.", render: telaGaleria },
   { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
-  { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", grupo: "Conteúdo", desc: "Suas fotos, recortes, vídeos e referências, e a busca no banco do Pixabay.", render: telaBiblioteca },
+  { id: "biblioteca", nome: "Banco de imagens", icone: "busca", grupo: "Conteúdo", desc: "Fotos e vídeos livres do Pixabay, direto pros álbuns da galeria.", render: telaBiblioteca },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
   { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", desc: "Postagem automática no Instagram pela API oficial da Meta.", render: telaPublicar },
 ];
@@ -167,6 +167,10 @@ let profundidade = 0;
 window.addEventListener("dragenter", (e) => {
   if (!e.dataTransfer?.types.includes("Files")) return;
   profundidade++;
+  // na galeria, soltar guarda nas suas fotos; no resto do app, manda pro Claude
+  const naGaleria = telaAtual === "galeria";
+  $("soltar").querySelector("h2")!.textContent = naGaleria ? "Solta pra guardar nas suas fotos" : "Solta pra mandar pro Claude";
+  $("soltar").querySelector("p")!.textContent = naGaleria ? "Vai pra pasta fotos minhas. HEIC do iPhone vira JPG sozinho" : "A imagem vai pra conversa e você completa a mensagem";
   $("soltar").classList.add("visivel");
 });
 window.addEventListener("dragleave", () => {
@@ -178,7 +182,11 @@ window.addEventListener("drop", (e) => {
   e.preventDefault();
   profundidade = 0;
   $("soltar").classList.remove("visivel");
-  anexar(Array.from(e.dataTransfer?.files ?? []));
+  const arquivos = Array.from(e.dataTransfer?.files ?? []);
+  if (telaAtual === "galeria" && arquivos.length) {
+    avisar("Guardando nas suas fotos…");
+    window.estudio.galeria.adicionarArquivos(arquivos).then((r) => mostrarResultado(r, $("conteudo")));
+  } else anexar(arquivos);
 });
 const escolher = $<HTMLInputElement>("escolher-arquivo");
 $("anexar").addEventListener("click", () => escolher.click());

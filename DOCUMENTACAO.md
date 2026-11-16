@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.7 |
+| **Versão do documento** | 1.8 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -20,6 +20,7 @@
 | 1.5 | 16/11/2026 | Claude Code | E-01/S05: publicação no Instagram pela API oficial da Meta (post, carrossel e reel), com imagem convertida para JPEG e hospedada como foto temporária não publicada da Página (apagada depois), reel por upload resumable, nova tentativa com recorte 4:5 se a Meta recusar a proporção 3:4, link do post gravado na agenda; rodada a cada minuto com a publicação automática ligada (começa desligada) e trava de 6 h para post atrasado; tela de Publicação (conta conectada, passo a passo do que falta, interruptor, fila, erros com Tentar de novo, publicados); Publicar agora no editor. Galeria ao vivo só avisa mudança real. D-07 registrada (P-02: escrito do zero). Testado: `npm run typecheck` e `npm run build` sem erro; CT-80 e CT-85 conferidos (sem configuração devolve as variáveis que faltam; automática começa desligada); CT-81 a CT-84 dependem da conta na Meta (P-01) e ficam pendentes. SQL: nenhum. |
 | 1.6 | 16/11/2026 | Claude Code | E-01/S06: instalador do Windows (NSIS, `npm run instalador` → `release/Estudio-Setup-1.0.0.exe`, 84 MB, atalho na área de trabalho e no Iniciar, escolhe a pasta), node-pty fora do asar, fontes e xterm empacotados pelo esbuild; User-Agent sem acento e protocolo repassando só o Range (o nome "Estúdio" quebrava as requisições no app empacotado). Validação final: `npm run typecheck` e `npm run build` sem erro; app empacotado (`release/win-unpacked`) aberto com print automático: galeria, terminal com o Claude Code e busca no Pixabay funcionando. E-01 concluída. Pendente do Daniel: instalar o `.exe`, CT-03/CT-05/CT-06 na mão e P-01 (conta na Meta) para CT-81 a CT-84. SQL: nenhum. |
 | 1.7 | 16/11/2026 | Claude Code | E-02/S07: vídeo vira miniatura (quadro em 1 s tirado com o ffmpeg, em cache) e o vídeo só carrega no hover ou ao abrir; editor de post desenhado uma vez só (cada clique muda só o pedaço que mudou) e com status "Já publiquei"; animações (entrada em cascata, imagem surgindo ao carregar com brilho de espera, modal e visualizador entrando e saindo, lâmina deslizando do lado certo, barra no item ativo do menu, botão afundando no clique; respeita "reduzir movimento" do Windows). S08 (abas de conta) tirada a pedido do Daniel: ele troca no próprio terminal (Ctrl+C e `claude-pessoal`). Testado: `npm run typecheck` e `npm run build` sem erro; "Novo post" abre em 49 ms com 35 itens e trocar o conteúdo leva 6 ms (antes travava); prints da galeria de reels e do editor. SQL: nenhum. |
+| 1.8 | 16/11/2026 | Claude Code | E-02/S09: galeria estilo celular, com Fotos (tudo por dia: Hoje, Ontem, data; filtros Tudo, Criações, Suas fotos, Vídeos) e Álbuns (um por projeto e um por pasta de material, capa em mosaico, abrir e voltar); Adicionar fotos (escolher ou arrastar com a galeria aberta) copia para `fotos minhas/` e converte HEIC para JPG com o pillow-heif, sem apagar o original; botão para converter os HEIC que já estavam lá; Biblioteca virou Banco de imagens (só o Pixabay; as pastas foram para os Álbuns). Testado: `npm run typecheck` e `npm run build` sem erro; os 4 HEIC do Daniel convertidos pelo app (IMG_2331, 2843, 2865, 2894) e aparecendo em Hoje; prints de Fotos e Álbuns. SQL: nenhum. |
 
 ---
 
@@ -98,6 +99,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Publicação no Instagram pela API oficial da Meta, manual ou automática (RF-80 a RF-85); teste real depende da P-01.
 - Instalador `.exe` do Windows (RNF-03).
 - Miniatura de vídeo, editor sem travar e animações (RF-100 a RF-103).
+- Galeria estilo celular com Fotos por dia, Álbuns e Adicionar fotos (RF-120 a RF-124).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -123,7 +125,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-02/S09 (galeria estilo celular).
+**Em andamento:** E-02/S10 (perfil com a cara do Instagram).
 
 Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16/11/2026; decisões D-01 a D-07 em 6.1. Fica com o Daniel a P-01: configurar a conta na Meta para a publicação real (ver 2.5).
 
@@ -140,7 +142,6 @@ Pedido do Daniel depois de instalar: animações melhores, as duas contas do Cla
 
 | Sprint | Entrega | Depende de | Testes | Status |
 |---|---|---|---|---|
-| S09 | Galeria estilo celular: Fotos por data, Álbuns, Adicionar fotos (HEIC) | S07 | CT-120 a CT-124 | pendente |
 | S10 | Perfil com a cara do Instagram e registro de post já publicado | S09 | CT-130 a CT-133 | pendente |
 
 #### Ideias soltas (ainda sem conversa)
@@ -191,7 +192,12 @@ Pedido do Daniel depois de instalar: animações melhores, as duas contas do Cla
 | RF-100 | Miniatura de vídeo: um quadro tirado com o ffmpeg (do PATH ou do ffmpegio do Social-Midia), em cache; vídeo só carrega no hover | Alta | `src/main/arquivos.ts:45`, `src/renderer/util.ts:68` | Implementado |
 | RF-101 | Editor de post sem redesenho: grade de conteúdo com um ouvinte só, prévia, status e contador atualizados à parte | Alta | `src/renderer/telas/agenda.ts:98` | Implementado |
 | RF-102 | Animações: entrada em cascata, imagem surgindo ao carregar, modal/visualizador com entrada e saída, lâmina deslizando, destaque no menu, clique com retorno | Média | `src/renderer/estilo/app.css:305`, `src/renderer/visualizador.ts:70` | Implementado |
-| RF-103 | Status "Já publiquei" no editor, para registrar post feito na mão | Média | `src/renderer/telas/agenda.ts:90` | Implementado |
+| RF-103 | Status "Já publiquei" no editor, para registrar post feito na mão | Média | `src/renderer/telas/agenda.ts:83` | Implementado |
+| RF-120 | Galeria em Fotos: tudo (menos referências) do mais novo pro mais antigo, separado por dia, com filtros | Alta | `src/renderer/telas/galeria.ts:49`, `src/renderer/telas/galeria.ts:64` | Implementado |
+| RF-121 | Galeria em Álbuns: projetos e pastas de material (suas fotos, fotos dos posts, recortes, vídeos do banco, referências), capa em mosaico, abrir e voltar | Alta | `src/renderer/telas/galeria.ts:27`, `src/renderer/telas/galeria.ts:85` | Implementado |
+| RF-122 | Adicionar fotos pelo botão (escolher arquivos) ou arrastando com a galeria aberta; copia para `fotos minhas/` | Alta | `src/main/importar.ts:44`, `src/main/main.ts:129`, `src/renderer/app.ts:186` | Implementado |
+| RF-123 | HEIC (iPhone) vira JPG ao adicionar; botão converte os HEIC já existentes que ainda não têm JPG | Alta | `src/main/importar.ts:36`, `src/main/importar.ts:65` | Implementado |
+| RF-124 | Banco de imagens no menu: só a busca no Pixabay | Média | `src/renderer/telas/biblioteca.ts:11` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -238,7 +244,7 @@ Pedido do Daniel depois de instalar: animações melhores, as duas contas do Cla
 
 | ID | Descrição | Requisitos Relacionados |
 |---|---|---|
-| RN-01 | O app nunca apaga nem move arquivo do Social-Midia. Só cria arquivo em `.estudio/anexos/` (imagens pro Claude) e, quando o Daniel manda baixar do banco, em `public/posts/fotos` ou `public/broll/banco` com o registro (`FONTES.md`, `banco-usadas.json`); arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`, `src/main/pixabay.ts:84`) | RF-03, RF-04, RF-43 |
+| RN-01 | O app nunca apaga nem move arquivo do Social-Midia. Só cria arquivo em `.estudio/anexos/` (imagens pro Claude), em `fotos minhas/` (Adicionar fotos, RN-14) e, quando o Daniel manda baixar do banco, em `public/posts/fotos` ou `public/broll/banco` com o registro (`FONTES.md`, `banco-usadas.json`); arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`, `src/main/pixabay.ts:84`) | RF-03, RF-04, RF-43 |
 | RN-02 | `.estudio/` fica fora do git do Social-Midia (`Social-Midia/.gitignore`) | RF-03 |
 | RN-03 | O terminal não herda as variáveis `CLAUDE_CODE*` de quem abriu o app (`src/main/terminal.ts:7`) | RF-02 |
 | RN-04 | O protocolo `estudio://` só entrega arquivo de dentro da pasta do Social-Midia; caminho que sai da raiz devolve 404 (`src/main/arquivos.ts:16`) | RF-20, RF-22 |
@@ -251,6 +257,8 @@ Pedido do Daniel depois de instalar: animações melhores, as duas contas do Cla
 | RN-11 | Se a Meta recusar a proporção 3:4, tenta de novo com recorte 4:5 no centro (`src/main/meta.ts:176`) | RF-81 |
 | RN-12 | Token e IDs da Meta só no `.env` do Social-Midia, lidos no processo principal; a tela mostra só os nomes das variáveis (`src/main/meta.ts:65`) | RF-80 |
 | RN-13 | Com "reduzir movimento" ligado no Windows, as animações ficam instantâneas (`src/renderer/estilo/app.css`) | RF-102 |
+| RN-14 | Adicionar fotos nunca apaga nem move a origem; HEIC original fica junto do JPG; nome repetido ganha sufixo (`src/main/importar.ts:44`) | RF-122, RF-123 |
+| RN-15 | Soltar arquivo com a galeria aberta guarda nas suas fotos; em qualquer outra tela manda pro Claude (`src/renderer/app.ts:171`) | RF-122, RF-03 |
 
 ---
 
@@ -298,7 +306,7 @@ flowchart TD
 /release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação)
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC)
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
     /telas          galeria.ts, presets.ts, biblioteca.ts, agenda.ts, publicar.ts
@@ -351,6 +359,11 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-101 | RF-101 | Novo post rápido | Agenda > Novo post, clicar em itens | Abre na hora e a troca é instantânea |
 | CT-102 | RF-102 | Animações | Trocar de tela, abrir carrossel e avançar | Itens entram em cascata, lâmina desliza |
 | CT-103 | RF-103 | Já publiquei | Editor > Já publiquei > Salvar | Post registrado como publicado |
+| CT-120 | RF-120 | Fotos por dia | Galeria > Fotos | Grupos Hoje, Ontem e datas |
+| CT-121 | RF-121 | Álbuns | Galeria > Álbuns > abrir um | Itens do álbum e botão de voltar |
+| CT-122 | RF-122 | Adicionar fotos | Adicionar fotos > escolher 2 fotos | Aparecem em Suas fotos, Hoje |
+| CT-123 | RF-123 | HEIC | Adicionar um .HEIC | JPG criado ao lado e mostrado |
+| CT-124 | RN-15 | Arrastar na galeria | Galeria aberta, arrastar uma foto | Vai pras suas fotos, não pro Claude |
 
 ---
 
@@ -408,8 +421,15 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-100 | Miniatura de vídeo | CT-100 | `src/main/arquivos.ts:45` | Implementado |
 | RF-101 | Editor sem travar | CT-101 | `src/renderer/telas/agenda.ts:98` | Implementado |
 | RF-102 | Animações | CT-102 | `src/renderer/estilo/app.css:305` | Implementado |
-| RF-103 | Já publiquei | CT-103 | `src/renderer/telas/agenda.ts:90` | Implementado |
+| RF-103 | Já publiquei | CT-103 | `src/renderer/telas/agenda.ts:83` | Implementado |
 | RN-13 | Reduzir movimento | CT-102 | `src/renderer/estilo/app.css` | Implementado |
+| RF-120 | Fotos por dia | CT-120 | `src/renderer/telas/galeria.ts:64` | Implementado |
+| RF-121 | Álbuns | CT-121 | `src/renderer/telas/galeria.ts:27` | Implementado |
+| RF-122 | Adicionar fotos | CT-122 | `src/main/importar.ts:44` | Implementado |
+| RF-123 | HEIC para JPG | CT-123 | `src/main/importar.ts:36` | Implementado |
+| RF-124 | Banco de imagens | CT-42 | `src/renderer/telas/biblioteca.ts:11` | Implementado |
+| RN-14 | Adicionar sem apagar | CT-122 | `src/main/importar.ts:44` | Implementado |
+| RN-15 | Soltar na galeria | CT-124 | `src/renderer/app.ts:171` | Implementado |
 
 ---
 

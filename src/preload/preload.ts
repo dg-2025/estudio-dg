@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer, webUtils } from "electron";
 import type { Agenda, Post } from "../main/agenda";
 import type { Item, Projeto } from "../main/galeria";
 import type { Secao } from "../main/biblioteca";
+import type { ResultadoImportar } from "../main/importar";
 import type { Resultado } from "../main/pixabay";
 import type { Preset } from "../main/presets";
 import type { Status } from "../main/servicos";
@@ -37,6 +38,9 @@ const api = {
   },
   galeria: {
     listar: () => ipcRenderer.invoke("galeria:listar") as Promise<Projeto[]>,
+    escolherEAdicionar: () => ipcRenderer.invoke("galeria:escolherEAdicionar") as Promise<ResultadoImportar | null>,
+    adicionarArquivos: (fs: File[]) => ipcRenderer.invoke("galeria:adicionar", fs.map((f) => webUtils.getPathForFile(f))) as Promise<ResultadoImportar>,
+    converterHeic: () => ipcRenderer.invoke("galeria:converterHeic") as Promise<{ convertidas: number; erros: string[] }>,
     aoMudar: (fn: () => void) => {
       const h = () => fn();
       ipcRenderer.on("galeria:mudou", h);

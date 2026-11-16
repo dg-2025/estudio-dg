@@ -8,6 +8,7 @@ import { anexarArquivo, salvarBytes } from "./anexos";
 import { registrarEsquema, resolverDentro, tratarProtocolo } from "./arquivos";
 import { lerConfig, pastaExiste, salvarConfig } from "./config";
 import { listarBiblioteca } from "./biblioteca";
+import { adicionarFotos, converterHeicPendentes } from "./importar";
 import { listarGaleria, vigiarProjetos } from "./galeria";
 import { baixar, buscar, type Resultado, temChave } from "./pixabay";
 import { statusServicos } from "./servicos";
@@ -124,6 +125,14 @@ ipcMain.handle("arquivo:absoluto", (_e, rel: string) => resolverDentro(rel));
 
 // ---- biblioteca, banco do Pixabay e serviços (RF-40 a RF-44)
 ipcMain.handle("biblioteca:listar", () => listarBiblioteca());
+// adicionar fotos do Daniel (RF-122, RF-123)
+ipcMain.handle("galeria:escolherEAdicionar", async () => {
+  if (!janela) return null;
+  const r = await dialog.showOpenDialog(janela, { title: "Adicionar às suas fotos", properties: ["openFile", "multiSelections"], filters: [{ name: "Fotos e vídeos", extensions: ["jpg", "jpeg", "png", "webp", "heic", "heif", "gif", "mp4", "mov"] }] });
+  return r.canceled ? null : adicionarFotos(r.filePaths);
+});
+ipcMain.handle("galeria:adicionar", (_e, caminhos: string[]) => adicionarFotos((caminhos ?? []).map(String)));
+ipcMain.handle("galeria:converterHeic", () => converterHeicPendentes());
 ipcMain.handle("pixabay:temChave", () => temChave());
 ipcMain.handle("pixabay:buscar", (_e, termo: string, tipo: "foto" | "video", pagina: number) => buscar(String(termo).slice(0, 100), tipo === "video" ? "video" : "foto", Number(pagina) || 1));
 ipcMain.handle("pixabay:baixar", (_e, r: Resultado, termo: string) => baixar(r, String(termo).slice(0, 100)));

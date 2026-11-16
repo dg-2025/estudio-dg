@@ -10,7 +10,7 @@ const FOTO = /\.(png|jpe?g|webp|gif)$/i;
 const VIDEO = /\.(mp4|mov|webm)$/i;
 
 const SECOES: { id: string; nome: string; desc: string; pasta: string; filtro?: (n: string) => boolean }[] = [
-  { id: "minhas", nome: "Suas fotos", desc: "Suas fotos já convertidas e as da pasta fotos minhas", pasta: "fotos minhas" },
+  { id: "minhas", nome: "Suas fotos", desc: "As suas fotos (pasta fotos minhas)", pasta: "fotos minhas" },
   { id: "fotos", nome: "Fotos dos posts", desc: "Fotos usadas nas capas e carrosséis (Mixkit, Pixabay e as suas)", pasta: "reels-vlog/public/posts/fotos" },
   { id: "recortes", nome: "Recortes", desc: "Pessoas e objetos sem fundo", pasta: "reels-vlog/public/posts/recortes" },
   { id: "videos", nome: "Vídeos do banco", desc: "Vídeos baixados do Pixabay pros reels", pasta: "reels-vlog/public/broll/banco" },
@@ -29,8 +29,8 @@ function ler(raiz: string, relPasta: string, filtro?: (n: string) => boolean) {
     return { itens, heic };
   }
   for (const n of nomes) {
-    if (/\.heic$/i.test(n)) {
-      heic++;
+    if (/\.hei[cf]$/i.test(n)) {
+      if (!nomes.includes(n.replace(/\.hei[cf]$/i, ".jpg"))) heic++; // só conta o que ainda não tem JPG ao lado
       continue;
     }
     const tipo = FOTO.test(n) ? "foto" : VIDEO.test(n) ? "video" : null;
@@ -48,13 +48,5 @@ function ler(raiz: string, relPasta: string, filtro?: (n: string) => boolean) {
 
 export function listarBiblioteca(): Secao[] {
   const raiz = lerConfig().pastaSocialMidia;
-  return SECOES.map((s) => {
-    const r = ler(raiz, s.pasta, s.filtro);
-    if (s.id === "minhas") {
-      // as suas já convertidas de HEIC ficam em posts/fotos como daniel-*
-      const conv = ler(raiz, "reels-vlog/public/posts/fotos", (n) => /^daniel-/i.test(n));
-      r.itens.unshift(...conv.itens);
-    }
-    return { ...s, ...r };
-  });
+  return SECOES.map((s) => ({ ...s, ...ler(raiz, s.pasta, s.filtro) }));
 }
