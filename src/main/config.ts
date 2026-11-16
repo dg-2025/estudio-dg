@@ -3,9 +3,10 @@ import { app } from "electron";
 import fs from "node:fs";
 import path from "node:path";
 
-export type Config = { pastaSocialMidia: string };
+export type Config = { pastaSocialMidia: string; publicacaoAutomatica: boolean };
 
-const PADRAO: Config = { pastaSocialMidia: "C:\\Users\\DG\\Documents\\Social-Midia" };
+// publicação automática começa desligada: o Daniel liga depois de conectar a conta (RN-09)
+const PADRAO: Config = { pastaSocialMidia: "C:\\Users\\DG\\Documents\\Social-Midia", publicacaoAutomatica: false };
 const arquivo = () => path.join(app.getPath("userData"), "config.json");
 
 export function lerConfig(): Config {

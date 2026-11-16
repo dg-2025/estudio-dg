@@ -2,6 +2,7 @@
 import "./estilo/app.css";
 import { abrirEditor, telaAgenda } from "./telas/agenda";
 import { telaBiblioteca } from "./telas/biblioteca";
+import { telaPublicar } from "./telas/publicar";
 import { acoesGaleria, telaGaleria } from "./telas/galeria";
 import { telaPresets } from "./telas/presets";
 import { montarTerminal } from "./terminal";
@@ -14,7 +15,7 @@ const TELAS: Tela[] = [
   { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
   { id: "biblioteca", nome: "Biblioteca", icone: "biblioteca", grupo: "Conteúdo", desc: "Suas fotos, recortes, vídeos e referências, e a busca no banco do Pixabay.", render: telaBiblioteca },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
-  { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", sprint: "S05", desc: "Postagem automática no Instagram pela API oficial da Meta." },
+  { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", desc: "Postagem automática no Instagram pela API oficial da Meta.", render: telaPublicar },
 ];
 let telaAtual = "inicio";
 
@@ -75,8 +76,9 @@ window.estudio.galeria.aoMudar(() => {
 
 // agenda ao vivo (o Claude escreveu no agenda.json) e "Agendar" no visualizador da galeria
 window.estudio.agenda.aoMudar(() => {
-  if (telaAtual === "agenda") ir("agenda");
+  if (telaAtual === "agenda" || telaAtual === "publicar") ir(telaAtual);
 });
+window.estudio.aoAviso(avisar);
 acoesGaleria.push({
   nome: "Agendar",
   icone: "agenda",

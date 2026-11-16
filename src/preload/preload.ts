@@ -60,6 +60,17 @@ const api = {
       return () => ipcRenderer.removeListener("agenda:mudou", h);
     },
   },
+  meta: {
+    conta: () => ipcRenderer.invoke("meta:conta") as Promise<{ ok: true; usuario: string; foto?: string; seguidores?: number } | { ok: false; erro: string; faltando: string[] }>,
+    publicar: (id: string) => ipcRenderer.invoke("meta:publicar", id) as Promise<{ ok: boolean; erro?: string; link?: string }>,
+    automatica: () => ipcRenderer.invoke("meta:automatica") as Promise<boolean>,
+    definirAutomatica: (v: boolean) => ipcRenderer.invoke("meta:definirAutomatica", v) as Promise<boolean>,
+  },
+  aoAviso: (fn: (t: string) => void) => {
+    const h = (_e: unknown, t: string) => fn(t);
+    ipcRenderer.on("aviso", h);
+    return () => ipcRenderer.removeListener("aviso", h);
+  },
   servicos: { status: () => ipcRenderer.invoke("servicos:status") as Promise<Status[]> },
   arquivo: {
     mostrar: (rel: string) => ipcRenderer.invoke("arquivo:mostrar", rel) as Promise<void>,

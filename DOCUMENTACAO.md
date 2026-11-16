@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.4 |
+| **Versão do documento** | 1.5 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -17,6 +17,7 @@
 | 1.2 | 16/11/2026 | Claude Code | E-01/S02: galeria (capas, carrosséis lâmina por lâmina, reels tocando, folhas) lida de `projetos/*/3-final`, com filtros, atualização ao vivo quando algo muda e visualizador em tela cheia (Mandar pro Claude, Mostrar na pasta, navegação por teclado); vitrine dos 25 presets do motor de posts com exemplos renderizados e "Pedir um novo"; protocolo `estudio://` com miniaturas em cache. Testado: `npm run typecheck` e `npm run build` sem erro; CT-20 a CT-24 conferidos com print automático (galeria 38 peças em 4 projetos, carrossel na 2ª lâmina, presets). SQL: nenhum. |
 | 1.3 | 16/11/2026 | Claude Code | E-01/S03: biblioteca com as pastas de material (suas fotos, fotos dos posts, recortes com fundo xadrez, vídeos do banco, referências premium e as 726 referências) e busca no Pixabay dentro do app (fotos e vídeos, marca as já usadas, baixa pra biblioteca anotando em `FONTES.md` e `banco-usadas.json`); status do Voicebox no rodapé do menu; miniatura de PNG mantém transparência. Testado: `npm run typecheck` e `npm run build` sem erro; CT-40 a CT-44 com print automático; download real conferido (banco-barbear-6560988.jpg). SQL: nenhum. |
 | 1.4 | 16/11/2026 | Claude Code | E-01/S04: agenda local em `Social-Midia/agenda/agenda.json` (o Claude também agenda editando o arquivo; o app percebe e atualiza), calendário do mês com miniaturas e status, lista de próximos, editor de post (conteúdo da galeria, dia, hora, rascunho/agendado, legenda com contador de 2200 caracteres e 30 hashtags, pedir legenda pro Claude, tirar da agenda com confirmação), botão Agendar no visualizador da galeria. D-06 registrada (P-03 resolvida como local). Testado: `npm run typecheck` e `npm run build` sem erro; CT-60 a CT-64 com print automático; validação conferida (post inválido devolve 3 motivos); post de teste criado e tirado. SQL: nenhum. |
+| 1.5 | 16/11/2026 | Claude Code | E-01/S05: publicação no Instagram pela API oficial da Meta (post, carrossel e reel), com imagem convertida para JPEG e hospedada como foto temporária não publicada da Página (apagada depois), reel por upload resumable, nova tentativa com recorte 4:5 se a Meta recusar a proporção 3:4, link do post gravado na agenda; rodada a cada minuto com a publicação automática ligada (começa desligada) e trava de 6 h para post atrasado; tela de Publicação (conta conectada, passo a passo do que falta, interruptor, fila, erros com Tentar de novo, publicados); Publicar agora no editor. Galeria ao vivo só avisa mudança real. D-07 registrada (P-02: escrito do zero). Testado: `npm run typecheck` e `npm run build` sem erro; CT-80 e CT-85 conferidos (sem configuração devolve as variáveis que faltam; automática começa desligada); CT-81 a CT-84 dependem da conta na Meta (P-01) e ficam pendentes. SQL: nenhum. |
 
 ---
 
@@ -92,6 +93,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Biblioteca de material e banco do Pixabay dentro do app (RF-40 a RF-43).
 - Status do Voicebox (RF-44).
 - Agenda de postagens com calendário e editor (RF-60 a RF-65).
+- Publicação no Instagram pela API oficial da Meta, manual ou automática (RF-80 a RF-85); teste real depende da P-01.
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -107,7 +109,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 | ID | Risco | Probabilidade | Impacto | Mitigação |
 |---|---|---|---|---|
-| R-01 | Publicação automática exige app na Meta, conta profissional e Business Manager; a conta @zapcrud já foi desativada uma vez | A confirmar | Alto | Só API oficial da Meta, sem automação fora das regras (S05) |
+| R-01 | Publicação automática exige app na Meta, conta profissional e Business Manager; a conta @zapcrud já foi desativada uma vez | A confirmar | Alto | Só API oficial da Meta (`src/main/meta.ts`), automática desligada por padrão e trava de 6 h para post atrasado |
 
 ### 2.7 Entregáveis
 - Repositório `estudio-dg` (local, branch `main`).
@@ -115,7 +117,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-01/S05 (publicação na Meta).
+**Em andamento:** E-01/S06 (instalador e validação).
 
 #### E-01 — Estúdio no desktop (aprovada em 15/11/2026)
 
@@ -129,12 +131,11 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | D-04 | Visual no clima do Claude (escuro quente, creme, serifa nos títulos, laranja terroso), sem logo nem nome da Anthropic. | — |
 | D-05 | O app só lê as pastas do Social-Midia; criar e mudar conteúdo é com o Claude Code. | — |
 | P-01 | Business Manager, app na Meta e conta profissional do Instagram do Daniel. | S05 |
-| P-02 | Se pode reaproveitar a lógica de publicação do GV5 Insight ou se escreve do zero. | S05 |
+| D-07 | Publicação escrita do zero (resolve a P-02, sem depender do código do GV5 Insight). | — |
 | D-06 | Agenda local em `Social-Midia/agenda/agenda.json` (resolve a P-03 para fechar o plano, pedido "termina aí" de 16/11/2026): só publica com o app aberto; dá para levar para a nuvem depois sem mudar o formato. | — |
 
 | Sprint | Entrega | Depende de | Testes | Status |
 |---|---|---|---|---|
-| S05 | Publicação automática pela API oficial da Meta | S04, P-01, P-02 | CT-80 a CT-84 | pendente |
 | S06 | Instalador `.exe` e validação final | S01–S05 | — | pendente |
 
 #### Ideias soltas (ainda sem conversa)
@@ -176,6 +177,12 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RF-63 | Agendar direto do visualizador da galeria | Média | `src/renderer/app.ts:80` | Implementado |
 | RF-64 | Pedir legenda pro Claude: salva como rascunho e escreve no terminal o pedido com o caminho e o id do post | Média | `src/renderer/telas/agenda.ts:182` | Implementado |
 | RF-65 | Agenda ao vivo: mudança no `agenda.json` (inclusive feita pelo Claude) atualiza o calendário | Média | `src/main/agenda.ts:90`, `src/renderer/app.ts:77` | Implementado |
+| RF-80 | Tela de Publicação: conta conectada (usuário, foto, seguidores) ou o passo a passo com as variáveis que faltam no `.env` | Alta | `src/main/meta.ts:65`, `src/renderer/telas/publicar.ts:26` | Implementado |
+| RF-81 | Publicar post e carrossel: JPEG, foto temporária da Página como endereço público, container, espera ficar pronto, publica e apaga as fotos temporárias | Alta | `src/main/meta.ts:88`, `src/main/meta.ts:137` | Implementado |
+| RF-82 | Publicar reel: upload resumable do vídeo direto do PC, espera processar e publica | Alta | `src/main/meta.ts:141` | Implementado |
+| RF-83 | Resultado na agenda: publicado com data, id e link, ou erro com o motivo; Tentar de novo | Alta | `src/main/meta.ts:159` | Implementado |
+| RF-84 | Rodada automática a cada minuto publica os agendados que chegaram na hora, só com a publicação automática ligada | Alta | `src/main/meta.ts:196` | Implementado |
+| RF-85 | Publicar agora no editor e na fila, com confirmação | Média | `src/renderer/telas/agenda.ts:183`, `src/renderer/telas/publicar.ts:54` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -228,6 +235,10 @@ Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude,
 | RN-06 | A chave do Pixabay só é lida no processo principal (do `.env` do Social-Midia) e nunca vai pra tela; o download só aceita endereços do pixabay.com (`src/main/pixabay.ts:84`) | RF-42, RF-43 |
 | RN-07 | Post só é gravado se: data e hora válidas, conteúdo existente dentro do Social-Midia, carrossel com até 10 lâminas, reel com 1 vídeo, legenda até 2200 caracteres e até 30 hashtags (`src/main/agenda.ts:49`) | RF-60, RF-62 |
 | RN-08 | Tirar da agenda pede confirmação e não apaga o conteúdo do post (`src/renderer/telas/agenda.ts:177`, `src/main/agenda.ts:84`) | RF-62 |
+| RN-09 | Publicação automática começa desligada e só liga com a conta conectada (`src/main/config.ts:9`) | RF-84 |
+| RN-10 | Post agendado atrasado mais de 6 h (app fechado) não sai sozinho: vira erro para o Daniel conferir (`src/main/meta.ts:194`) | RF-84 |
+| RN-11 | Se a Meta recusar a proporção 3:4, tenta de novo com recorte 4:5 no centro (`src/main/meta.ts:176`) | RF-81 |
+| RN-12 | Token e IDs da Meta só no `.env` do Social-Midia, lidos no processo principal; a tela mostra só os nomes das variáveis (`src/main/meta.ts:65`) | RF-80 |
 
 ---
 
@@ -261,10 +272,10 @@ flowchart TD
 /build              ícone do app (png e ico)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação)
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
-    /telas          galeria.ts, presets.ts, biblioteca.ts, agenda.ts
+    /telas          galeria.ts, presets.ts, biblioteca.ts, agenda.ts, publicar.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -303,6 +314,12 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | CT-62 | RF-62 | Novo post | Novo post, escolher conteúdo, dia, hora, Salvar | Aparece no dia certo |
 | CT-63 | RF-63 | Agendar pela galeria | Abrir peça na galeria > Agendar | Editor já com o conteúdo |
 | CT-64 | RF-65 | Claude agenda | Pedir pro Claude agendar um post no terminal | Calendário atualiza sozinho |
+| CT-80 | RF-80, RN-12 | Sem configuração | Abrir Publicação sem as variáveis | Mostra o que falta e o passo a passo; publicar devolve as variáveis que faltam |
+| CT-81 | RF-81 | Publicar carrossel | Conta conectada, Publicar agora num carrossel | Post no Instagram e link na agenda (pendente: P-01) |
+| CT-82 | RF-82 | Publicar reel | Publicar agora num reel | Reel no Instagram (pendente: P-01) |
+| CT-83 | RF-83 | Erro | Publicar com token vencido | Status erro com o motivo da Meta (pendente: P-01) |
+| CT-84 | RF-84, RN-10 | Automática | Ligar, agendar para daqui a 2 min | Publica sozinho na hora (pendente: P-01) |
+| CT-85 | RN-09 | Começa desligada | Abrir o app pela primeira vez | Interruptor desligado e travado sem conta |
 
 ---
 
@@ -345,6 +362,16 @@ Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUD
 | RF-65 | Agenda ao vivo | CT-64 | `src/main/agenda.ts:90` | Implementado |
 | RN-07 | Validação do post | CT-60 | `src/main/agenda.ts:49` | Implementado |
 | RN-08 | Tirar da agenda | CT-62 | `src/renderer/telas/agenda.ts:177` | Implementado |
+| RF-80 | Tela de Publicação | CT-80 | `src/renderer/telas/publicar.ts:26` | Implementado |
+| RF-81 | Publicar post/carrossel | CT-81 | `src/main/meta.ts:88` | Implementado |
+| RF-82 | Publicar reel | CT-82 | `src/main/meta.ts:141` | Implementado |
+| RF-83 | Resultado na agenda | CT-83 | `src/main/meta.ts:159` | Implementado |
+| RF-84 | Rodada automática | CT-84 | `src/main/meta.ts:196` | Implementado |
+| RF-85 | Publicar agora | CT-81 | `src/renderer/telas/agenda.ts:183` | Implementado |
+| RN-09 | Automática desligada | CT-85 | `src/main/config.ts:9` | Implementado |
+| RN-10 | Trava de 6 h | CT-84 | `src/main/meta.ts:194` | Implementado |
+| RN-11 | Recorte 4:5 | CT-81 | `src/main/meta.ts:176` | Implementado |
+| RN-12 | Segredos no .env | CT-80 | `src/main/meta.ts:65` | Implementado |
 
 ---
 

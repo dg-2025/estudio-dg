@@ -129,6 +129,7 @@ export async function abrirEditor(base: Partial<Post> & { item?: Item }, aoSalva
             <div class="editor-acoes">
               <button class="botao" data-a="legenda">${ico("claude", 15)}Pedir legenda pro Claude</button>
               ${p.id ? `<button class="botao perigo" data-a="remover">${ico("lixo", 15)}Tirar da agenda</button>` : ""}
+              ${p.id && p.status !== "publicado" ? `<button class="botao" data-a="publicar">${ico("publicar", 15)}Publicar agora</button>` : ""}
               <span style="flex:1"></span>
               <button class="botao principal" data-a="salvar">${ico("ok", 15)}Salvar</button>
             </div>
@@ -177,6 +178,15 @@ export async function abrirEditor(base: Partial<Post> & { item?: Item }, aoSalva
           if (!confirm("Tirar este post da agenda? O conteúdo continua na galeria.")) return;
           await window.estudio.agenda.remover(p.id!);
           avisar("Tirado da agenda");
+          fechar();
+          aoSalvar();
+        } else if (a === "publicar") {
+          const salvo = await window.estudio.agenda.salvar(p as Post);
+          if (!salvo.ok) return avisar(salvo.erros.join(" · "));
+          if (!confirm("Publicar agora no Instagram?")) return;
+          avisar("Publicando…");
+          const r = await window.estudio.meta.publicar(p.id!);
+          avisar(r.ok ? "Publicado no Instagram" : `Falhou: ${r.erro}`);
           fechar();
           aoSalvar();
         } else if (a === "legenda") {

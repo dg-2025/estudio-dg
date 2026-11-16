@@ -11,6 +11,7 @@ import { listarBiblioteca } from "./biblioteca";
 import { listarGaleria, vigiarProjetos } from "./galeria";
 import { baixar, buscar, type Resultado, temChave } from "./pixabay";
 import { statusServicos } from "./servicos";
+import { conta, iniciarRodada, publicar } from "./meta";
 import { listarPresets } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
@@ -80,9 +81,18 @@ function criarJanela() {
 }
 
 const enviar = (canal: string, ...dados: unknown[]) => janela?.webContents.send(canal, ...dados);
+// o Windows avisa até leitura de arquivo (miniaturas): só avisa a tela se a galeria mudou de verdade
+const assinatura = () => JSON.stringify(listarGaleria().map((p) => p.itens.map((i) => `${i.id}:${Math.round(i.data)}`)));
+let ultimaAssinatura = "";
 const vigiar = () => {
   pararVigia();
-  pararVigia = vigiarProjetos(() => enviar("galeria:mudou"));
+  ultimaAssinatura = assinatura();
+  pararVigia = vigiarProjetos(() => {
+    const a = assinatura();
+    if (a === ultimaAssinatura) return;
+    ultimaAssinatura = a;
+    enviar("galeria:mudou");
+  });
   pararVigiaAgenda();
   pararVigiaAgenda = vigiarAgenda(() => enviar("agenda:mudou"));
 };
@@ -122,6 +132,12 @@ ipcMain.handle("agenda:ler", () => lerAgenda());
 ipcMain.handle("agenda:salvar", (_e, p: Post) => salvarPost(p));
 ipcMain.handle("agenda:remover", (_e, id: string) => removerPost(String(id)));
 
+// ---- publicação na Meta (RF-80 a RF-85)
+ipcMain.handle("meta:conta", () => conta());
+ipcMain.handle("meta:publicar", (_e, id: string) => publicar(String(id)));
+ipcMain.handle("meta:automatica", () => lerConfig().publicacaoAutomatica);
+ipcMain.handle("meta:definirAutomatica", (_e, v: boolean) => salvarConfig({ publicacaoAutomatica: Boolean(v) }).publicacaoAutomatica);
+
 // ---- configuração (RF-06)
 ipcMain.handle("config:ler", () => {
   const c = lerConfig();
@@ -139,5 +155,6 @@ ipcMain.handle("config:escolherPasta", async () => {
 app.whenReady().then(() => {
   tratarProtocolo();
   criarJanela();
+  iniciarRodada(() => lerConfig().publicacaoAutomatica, (t) => enviar("aviso", t));
 });
 app.on("window-all-closed", () => app.quit());
