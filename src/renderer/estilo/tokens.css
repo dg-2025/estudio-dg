@@ -1,0 +1,55 @@
+/* Tokens do Estúdio: escuro quente, creme, serifa nos títulos, laranja terroso (D-04). Toda tela usa só estes. */
+@import "@fontsource/source-serif-4/400.css";
+@import "@fontsource/source-serif-4/600.css";
+@import "@fontsource/source-serif-4/400-italic.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+:root {
+  /* superfícies */
+  --fundo: #1c1b19;
+  --painel: #242320;
+  --painel-2: #2b2926;
+  --painel-3: #33312d;
+  --borda: #3a3833;
+  --borda-forte: #4a4741;
+
+  /* texto */
+  --texto: #ece7dd;
+  --texto-2: #b3ac9f;
+  --texto-3: #807a6f;
+  --creme: #f3eee4;
+
+  /* acento */
+  --acento: #d97757;
+  --acento-forte: #e88a6a;
+  --acento-fundo: rgba(217, 119, 87, 0.14);
+  --ok: #7fb685;
+  --aviso: #e2b65b;
+
+  /* tipografia */
+  --serifa: "Source Serif 4", Georgia, serif;
+  --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+
+  /* espaço e forma */
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --e7: 48px;
+  --raio: 10px;
+  --raio-g: 16px;
+  --barra-topo: 44px;
+  --menu: 232px;
+
+  /* movimento */
+  --rapido: 120ms ease;
+  --medio: 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --sombra: 0 18px 50px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.25);
+}

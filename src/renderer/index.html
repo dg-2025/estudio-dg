@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: file:; media-src 'self' file:" />
+    <title>Estúdio</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <div class="topo-arraste"></div>
+    <div class="app">
+      <aside class="menu">
+        <div class="marca">
+          <div class="marca-selo">E</div>
+          <div>
+            <div class="marca-nome">Estúdio</div>
+            <div class="marca-sub">Daniel · conteúdo</div>
+          </div>
+        </div>
+        <nav class="nav" id="nav"></nav>
+        <div class="menu-rodape">
+          <button class="pasta" id="pasta" title="Trocar a pasta do Social-Midia">
+            <span class="ponto"></span>
+            <span class="pasta-txt">
+              <div class="pasta-rotulo">Projeto</div>
+              <div class="pasta-caminho" id="pasta-caminho">…</div>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="conteudo" id="conteudo"></main>
+
+      <section class="terminal-painel" id="terminal-painel">
+        <div class="alca" id="alca"></div>
+        <header class="terminal-topo">
+          <div class="terminal-nome"><span class="estado" id="estado"></span>Claude</div>
+          <div class="terminal-acoes">
+            <button class="botao-ico" id="anexar" title="Mandar imagem"><svg class="ico" viewBox="0 0 24 24"><path d="M21 12.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9-9a3.7 3.7 0 0 1 5.2 5.2l-9 9a1.8 1.8 0 0 1-2.6-2.6l8.3-8.3" /></svg></button>
+            <button class="botao-ico" id="reiniciar" title="Reiniciar a conversa"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8" /><path d="M3 3v5h5" /></svg></button>
+            <button class="botao-ico" id="recolher" title="Esconder o terminal"><svg class="ico" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" /></svg></button>
+          </div>
+        </header>
+        <div class="terminal-corpo" id="terminal"></div>
+        <footer class="terminal-rodape">
+          <svg class="ico" viewBox="0 0 24 24" style="width: 15px; height: 15px"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg>
+          Arraste uma imagem ou cole com <kbd>Ctrl</kbd> <kbd>V</kbd> para mandar pro Claude
+        </footer>
+      </section>
+    </div>
+
+    <button class="abrir-terminal" id="abrir-terminal"><svg class="ico" viewBox="0 0 24 24"><path d="M4 17l6-5-6-5" /><path d="M12 19h8" /></svg>Claude</button>
+
+    <div class="soltar" id="soltar">
+      <div class="soltar-caixa">
+        <svg class="ico" viewBox="0 0 24 24" style="width: 44px; height: 44px; color: var(--acento)"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg>
+        <h2>Solta pra mandar pro Claude</h2>
+        <p>A imagem vai pra conversa e você completa a mensagem</p>
+      </div>
+    </div>
+    <div class="aviso" id="aviso"></div>
+    <input type="file" id="escolher-arquivo" accept="image/*" multiple hidden />
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,295 @@
+# Documentação do Software — Estúdio DG
+
+| Campo | Valor |
+|---|---|
+| **Versão do documento** | 1.1 |
+| **Data** | 16/11/2026 |
+| **Autor(es)** | Daniel (responsável), Claude Code |
+| **Status** | Rascunho |
+| **Aprovado por** | Daniel ("pode começar", 15/11/2026) |
+
+## Histórico de Revisões
+
+| Versão | Data | Autor | Descrição da alteração |
+|---|---|---|---|
+| 1.0 | 15/11/2026 | Claude Code | Criação do documento com o plano E-01 (seis sprints) aprovado na conversa. |
+| 1.1 | 16/11/2026 | Claude Code | E-01/S01: janela com menu lateral e visual por tokens, terminal com o Claude Code na pasta do Social-Midia (node-pty + xterm.js), imagem colada ou arrastada vira anexo em `.estudio/anexos/`, painel que abre, fecha, muda de largura e reinicia, pasta configurável. Testado: `npm run typecheck` e `npm run build` sem erro; CT-01, CT-02 e CT-04 conferidos com print automático da janela (`ESTUDIO_PRINT`, `ESTUDIO_TESTE_COLAR`); CT-03, CT-05 e CT-06 pendentes de teste manual do Daniel. SQL: nenhum. |
+
+---
+
+## Sumário
+
+1. [Visão Geral](#1-visão-geral)
+2. [Escopo do Projeto](#2-escopo-do-projeto)
+3. [Requisitos Funcionais](#3-requisitos-funcionais)
+4. [Requisitos Não Funcionais](#4-requisitos-não-funcionais)
+5. [Regras de Negócio](#5-regras-de-negócio)
+6. [Projeto e Arquitetura do Software](#6-projeto-e-arquitetura-do-software)
+7. [Plano e Casos de Teste](#7-plano-e-casos-de-teste)
+8. [Matriz de Rastreabilidade](#8-matriz-de-rastreabilidade)
+9. [Glossário](#9-glossário)
+10. [Anexos e Referências](#10-anexos-e-referências)
+
+---
+
+## 1. Visão Geral
+
+### 1.1 Propósito do documento
+Descrever o que o Estúdio DG faz e o que vai ser feito (2.8), para o Daniel e o Claude Code trabalharem pelo mesmo mapa.
+
+Como ler os IDs:
+
+| Faixa | Domínio |
+|---|---|
+| RF-01 a RF-19 | Janela e terminal (S01) |
+| RF-20 a RF-39 | Galeria e presets (S02) |
+| RF-40 a RF-59 | Biblioteca, banco de imagens e Voicebox (S03) |
+| RF-60 a RF-79 | Agenda (S04) |
+| RF-80 a RF-99 | Publicação na Meta (S05) |
+
+### 1.2 Descrição resumida do sistema
+Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramenta de social media, tudo o que existe no projeto Social-Midia: o que já foi feito (capas, carrosséis, reels), os presets visuais, a biblioteca de fotos e o banco de imagens, a agenda de postagens e um terminal com o Claude Code, que é quem cria o conteúdo.
+
+| Parte | Quem usa | O que faz |
+|---|---|---|
+| Terminal | Daniel | Conversa com o Claude Code na pasta do Social-Midia, com imagem arrastada ou colada |
+| Galeria / Presets / Biblioteca | Daniel | Ver o conteúdo sem navegar em pasta |
+| Agenda / Publicação | Daniel e Claude Code | Programar e publicar os posts do perfil |
+
+#### Dor que resolve
+- O Daniel trabalha pelo terminal do VS Code, que é feito para código: para ver uma capa ou um carrossel precisa navegar em pastas, e não consegue mandar imagem para o Claude (informado pelo Daniel, 15/11/2026).
+
+#### Público e papéis
+
+| Público | Papel no sistema | Como usa |
+|---|---|---|
+| Daniel | Dono e único usuário | Abre o app no PC, vê o conteúdo e conversa com o Claude Code |
+
+### 1.3 Stakeholders
+
+| Nome / Papel | Responsabilidade | Contato |
+|---|---|---|
+| Daniel | Product Owner e usuário | A confirmar |
+| Claude Code | Desenvolvimento | — |
+
+---
+
+## 2. Escopo do Projeto
+
+### 2.1 Objetivos do projeto
+- Trocar o VS Code pelo estúdio no dia a dia de criação de conteúdo (informado pelo Daniel).
+- Deixar o Claude Code cuidar da rede social do Daniel: criar, agendar e publicar (informado pelo Daniel).
+
+### 2.2 In Scope (Dentro do escopo)
+- Janela com menu lateral, tela de início e visual próprio (RF-01).
+- Terminal com o Claude Code na pasta do Social-Midia, com imagem colada ou arrastada (RF-02 a RF-05).
+- Pasta do Social-Midia configurável (RF-06).
+
+### 2.3 Out of Scope (Fora do escopo)
+- Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
+- Vender o app ou usar em outro PC: A confirmar.
+
+### 2.4 Premissas
+- O Claude Code está instalado e no PATH (`claude`), e o projeto Social-Midia existe em `C:\Users\DG\Documents\Social-Midia`.
+
+### 2.5 Restrições
+- Só Windows (PC do Daniel).
+
+### 2.6 Riscos identificados
+
+| ID | Risco | Probabilidade | Impacto | Mitigação |
+|---|---|---|---|---|
+| R-01 | Publicação automática exige app na Meta, conta profissional e Business Manager; a conta @zapcrud já foi desativada uma vez | A confirmar | Alto | Só API oficial da Meta, sem automação fora das regras (S05) |
+
+### 2.7 Entregáveis
+- Repositório `estudio-dg` (local, branch `main`).
+- App rodando com `npm start` (o instalador vem na S06).
+
+### 2.8 Evoluções planejadas
+
+**Em andamento:** nada em andamento. Próxima: E-01/S02 (galeria e presets), aguardando o ok do Daniel na S01.
+
+#### E-01 — Estúdio no desktop (aprovada em 15/11/2026)
+
+Um aplicativo Electron, instalável como `.exe`, com visual inspirado no Claude, que mostra o Social-Midia de forma visual e tem o Claude Code num terminal dentro, com a mesma liberdade de hoje (Remotion, Python, Voicebox, Pixabay).
+
+| ID | Decisão / Pendência | Bloqueia |
+|---|---|---|
+| D-01 | Electron + TypeScript, telas em HTML/CSS/TS simples (Daniel não quer React); é o mesmo tipo de app do VS Code. | — |
+| D-02 | O terminal roda o mesmo `claude` de hoje (node-pty + xterm.js), aberto na pasta do Social-Midia. | — |
+| D-03 | Imagem para o Claude: arrastar ou colar na janela; o app salva em `Social-Midia/.estudio/anexos/` e escreve o caminho no terminal. | — |
+| D-04 | Visual no clima do Claude (escuro quente, creme, serifa nos títulos, laranja terroso), sem logo nem nome da Anthropic. | — |
+| D-05 | O app só lê as pastas do Social-Midia; criar e mudar conteúdo é com o Claude Code. | — |
+| P-01 | Business Manager, app na Meta e conta profissional do Instagram do Daniel. | S05 |
+| P-02 | Se pode reaproveitar a lógica de publicação do GV5 Insight ou se escreve do zero. | S05 |
+| P-03 | Agenda local (só publica com o PC ligado) ou na nuvem. | S04, S05 |
+
+| Sprint | Entrega | Depende de | Testes | Status |
+|---|---|---|---|---|
+| S02 | Galeria (capas, carrosséis com lâminas, reels tocando) e vitrine dos presets | S01 | — | pendente |
+| S03 | Biblioteca de fotos e recortes, busca no Pixabay com miniaturas, status do Voicebox | S01 | — | pendente |
+| S04 | Agenda de postagens (calendário com miniaturas) | S02, P-03 | — | pendente |
+| S05 | Publicação automática pela API oficial da Meta | S04, P-01, P-02 | — | pendente |
+| S06 | Instalador `.exe` e validação final | S01–S05 | — | pendente |
+
+#### Ideias soltas (ainda sem conversa)
+
+| Ideia | Informado por | Data |
+|---|---|---|
+| Clicar num post da galeria e mandar para o Claude ("muda a cor desse") | Claude Code, aceito pelo Daniel | 15/11/2026 |
+
+---
+
+## 3. Requisitos Funcionais
+
+### 3.1 Lista de Requisitos Funcionais
+
+| ID | Descrição | Prioridade | Origem | Status |
+|---|---|---|---|---|
+| RF-01 | Janela principal com menu lateral (Início, Galeria, Presets, Biblioteca, Agenda, Publicação) e área de conteúdo | Alta | `src/renderer/app.ts:74` | Implementado |
+| RF-02 | Painel de terminal que abre o Claude Code na pasta do Social-Midia | Alta | `src/main/terminal.ts:15`, `src/main/main.ts:67` | Implementado |
+| RF-03 | Imagem arrastada para a janela (ou escolhida no clipe) é salva e o caminho vai para o terminal | Alta | `src/renderer/app.ts:155`, `src/main/anexos.ts:36` | Implementado |
+| RF-04 | Imagem colada (Ctrl+V) no terminal é salva e o caminho vai para o terminal | Alta | `src/renderer/terminal.ts:59`, `src/main/anexos.ts:28` | Implementado |
+| RF-05 | Abrir, fechar e mudar a largura do painel do terminal e reiniciar a sessão | Média | `src/renderer/app.ts:108` | Implementado |
+| RF-06 | Pasta do Social-Midia configurável, guardada no `config.json` do app | Média | `src/main/main.ts:85`, `src/main/config.ts` | Implementado |
+
+### 3.2 Detalhamento de Requisito
+
+#### RF-02 — Terminal com o Claude Code
+- **Descrição:** um terminal de verdade (PowerShell) dentro da janela, que já entra com `claude` na pasta do Social-Midia.
+- **Ator(es):** Daniel.
+- **Pré-condições:** `claude` no PATH; pasta do Social-Midia existe.
+- **Fluxo principal:**
+  1. O app abre e cria o terminal na pasta configurada.
+  2. O terminal roda `claude`.
+  3. O Daniel conversa como no VS Code.
+- **Fluxos alternativos / exceções:**
+  - Pasta não existe → o terminal abre na pasta do usuário e mostra o aviso.
+  - O `claude` fecha → o PowerShell continua aberto; o botão "Reiniciar" abre de novo.
+- **Critérios de aceite:**
+  - [ ] Cores, acentos e redimensionamento funcionam como num terminal comum.
+  - [ ] O Claude Code consegue rodar Remotion, Python e git como hoje.
+
+#### RF-03 / RF-04 — Imagem para o Claude
+- **Fluxo principal:**
+  1. O Daniel arrasta uma imagem para a janela ou cola um print com Ctrl+V no terminal.
+  2. O app salva em `Social-Midia/.estudio/anexos/AAAAMMDD-HHMMSS.png` (ou a extensão original).
+  3. O caminho, entre aspas, é escrito no terminal, e o Daniel completa a mensagem.
+- **Exceções:** arquivo que não é imagem → vai o caminho do arquivo como está, sem copiar.
+
+---
+
+## 4. Requisitos Não Funcionais
+
+### 4.1 Lista de Requisitos Não Funcionais (ISO 25010)
+
+| ID | Característica | Descrição | Critério de Aceite / Métrica | Prioridade |
+|---|---|---|---|---|
+| RNF-01 | Segurança | Renderer isolado: `contextIsolation` ligado, `nodeIntegration` desligado, ponte só pelo `preload`, links abrem fora, sem navegação, CSP | `src/main/main.ts:32`, `src/preload/preload.ts`, `src/renderer/index.html:5` | Alta |
+| RNF-02 | Usabilidade | Visual por tokens (cor, fonte, espaço) num arquivo só, fontes embutidas (funciona offline) | `src/renderer/estilo/tokens.css` | Média |
+
+---
+
+## 5. Regras de Negócio
+
+### 5.1 Lista de Regras de Negócio
+
+| ID | Descrição | Requisitos Relacionados |
+|---|---|---|
+| RN-01 | O app nunca apaga nem move arquivo do Social-Midia; só grava em `.estudio/anexos/`; arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`) | RF-03, RF-04 |
+| RN-02 | `.estudio/` fica fora do git do Social-Midia (`Social-Midia/.gitignore`) | RF-03 |
+| RN-03 | O terminal não herda as variáveis `CLAUDE_CODE*` de quem abriu o app (`src/main/terminal.ts:7`) | RF-02 |
+
+---
+
+## 6. Projeto e Arquitetura do Software
+
+### 6.1 Visão arquitetural
+Electron com três camadas: processo principal (Node: janela, terminal, arquivos), `preload` (ponte com lista fechada de funções) e renderer (telas em HTML/CSS/TS).
+
+### 6.2 Diagrama de arquitetura (Macro)
+
+```mermaid
+flowchart TD
+    R[Renderer: telas e xterm.js] -- ponte do preload --> M[Processo principal]
+    M --> P[node-pty: PowerShell + claude]
+    M --> S[(Pasta Social-Midia)]
+    P --> S
+```
+
+### 6.3 Stack Tecnológica
+
+| Camada | Tecnologia |
+|---|---|
+| App | Electron 33, TypeScript 7 |
+| Terminal | @lydell/node-pty 1.2 (binário pronto para Windows), @xterm/xterm 6 + addon-fit |
+| Telas | HTML/CSS/TS sem framework, esbuild 0.28 |
+| Fontes | Source Serif 4, Inter, JetBrains Mono (@fontsource, embutidas) |
+
+### 6.5 Estrutura de Pastas do Projeto
+
+```text
+/build              ícone do app (png e ico)
+/scripts/build.mjs  empacota main, preload e tela em dist/
+/src
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts
+  /preload          preload.ts (ponte com lista fechada de funções)
+  /renderer         index.html, app.ts (menu e telas), terminal.ts (xterm), globais.d.ts
+    /estilo         tokens.css (cores, fontes, espaços), app.css
+```
+
+Rodar: `npm start` (build e abre). Conferência visual sem abrir na mão: `ESTUDIO_PRINT=<arquivo.png>` salva um print da janela e fecha; `ESTUDIO_TESTE_COLAR=1` cola uma imagem de teste no terminal antes do print.
+
+---
+
+## 7. Plano e Casos de Teste
+
+### 7.1 Estratégia e Ambientes
+- **Estratégia:** casos manuais no app aberto; `npm run typecheck` e `npm run build` antes de fechar cada sprint.
+- **Ambientes:** PC do Daniel (Windows 11).
+
+### 7.2 Casos de Teste (`CT-XX`)
+
+| ID | Ref. | Cenário | Passos | Resultado Esperado |
+|---|---|---|---|---|
+| CT-01 | RF-01 | Abrir o app | `npm start` | Janela com menu lateral e o painel do terminal |
+| CT-02 | RF-02 | Claude no terminal | Abrir o app | `claude` inicia na pasta do Social-Midia |
+| CT-03 | RF-03 | Arrastar imagem | Arrastar um PNG para a janela | Arquivo em `.estudio/anexos/` e caminho no terminal |
+| CT-04 | RF-04 | Colar print | Print da tela, Ctrl+V no terminal | Idem ao CT-03 |
+| CT-05 | RF-05 | Reiniciar | Clicar em Reiniciar | Nova sessão do `claude` |
+| CT-06 | RF-06 | Pasta errada | Configurar pasta que não existe | Aviso e terminal na pasta do usuário |
+
+---
+
+## 8. Matriz de Rastreabilidade
+
+| Requisito | Descrição | Caso(s) de Teste | Localização no Código | Status |
+|---|---|---|---|---|
+| RF-01 | Janela e menu | CT-01 | `src/renderer/app.ts:74` | Implementado |
+| RF-02 | Terminal com Claude | CT-02 | `src/main/terminal.ts:15` | Implementado |
+| RF-03 | Arrastar imagem | CT-03 | `src/renderer/app.ts:155` | Implementado |
+| RF-04 | Colar imagem | CT-04 | `src/renderer/terminal.ts:59` | Implementado |
+| RF-05 | Abrir/fechar/reiniciar | CT-05 | `src/renderer/app.ts:108` | Implementado |
+| RF-06 | Pasta configurável | CT-06 | `src/main/main.ts:85` | Implementado |
+| RNF-01 | Renderer isolado | CT-01 | `src/main/main.ts:32` | Implementado |
+| RNF-02 | Tokens e fontes embutidas | CT-01 | `src/renderer/estilo/tokens.css` | Implementado |
+| RN-01 | Só grava em anexos | CT-03, CT-04 | `src/main/anexos.ts:36` | Implementado |
+| RN-02 | `.estudio/` fora do git | CT-03 | `Social-Midia/.gitignore` | Implementado |
+| RN-03 | Terminal sem variáveis herdadas | CT-02 | `src/main/terminal.ts:7` | Implementado |
+
+---
+
+## 9. Glossário
+
+| Termo | Definição |
+|---|---|
+| Social-Midia | Projeto de vídeos e posts do Daniel (`C:\Users\DG\Documents\Social-Midia`), onde o Claude Code trabalha |
+| Preset | Modelo visual pronto (capa ou carrossel) do motor de posts do Social-Midia |
+| Anexo | Imagem que o Daniel manda para o Claude pelo app |
+
+---
+
+## 10. Anexos e Referências
+
+- Projeto Social-Midia: `C:\Users\DG\Documents\Social-Midia\DOCUMENTACAO.md`
+- Referência de publicação na Meta: GV5 Insight, seção 8.3 (P-02)

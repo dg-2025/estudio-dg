@@ -1,0 +1,34 @@
+// Ponte entre a tela e o Node: só estas funções existem do lado da tela (RNF-01).
+import { contextBridge, ipcRenderer, webUtils } from "electron";
+
+export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
+
+const api = {
+  terminal: {
+    iniciar: (cols: number, linhas: number) => ipcRenderer.invoke("terminal:iniciar", cols, linhas) as Promise<{ pasta: string; existe: boolean }>,
+    escrever: (d: string) => ipcRenderer.send("terminal:escrever", d),
+    redimensionar: (c: number, l: number) => ipcRenderer.send("terminal:redimensionar", c, l),
+    aoReceber: (fn: (d: string) => void) => {
+      const h = (_e: unknown, d: string) => fn(d);
+      ipcRenderer.on("terminal:dados", h);
+      return () => ipcRenderer.removeListener("terminal:dados", h);
+    },
+    aoSair: (fn: (codigo: number) => void) => {
+      const h = (_e: unknown, c: number) => fn(c);
+      ipcRenderer.on("terminal:saiu", h);
+      return () => ipcRenderer.removeListener("terminal:saiu", h);
+    },
+  },
+  anexo: {
+    bytes: (bytes: Uint8Array, tipo: string) => ipcRenderer.invoke("anexo:bytes", bytes, tipo) as Promise<string>,
+    arquivo: (f: File) => ipcRenderer.invoke("anexo:arquivo", webUtils.getPathForFile(f)) as Promise<string>,
+  },
+  config: {
+    ler: () => ipcRenderer.invoke("config:ler") as Promise<InfoPasta>,
+    escolherPasta: () => ipcRenderer.invoke("config:escolherPasta") as Promise<InfoPasta | null>,
+  },
+  abrirPasta: (rel: string) => ipcRenderer.invoke("pasta:abrir", rel) as Promise<string>,
+};
+
+contextBridge.exposeInMainWorld("estudio", api);
+export type ApiEstudio = typeof api;
