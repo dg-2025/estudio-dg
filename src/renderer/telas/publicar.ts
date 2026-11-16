@@ -1,7 +1,7 @@
 // Tela Publicação (RF-80 a RF-85): conta conectada, publicação automática, fila e histórico.
 import type { Post } from "../../preload/preload";
 import { abrirEditor, miniPost, STATUS_NOME } from "./agenda";
-import { avisar, esc, ico, urlArquivo, urlMini } from "../util";
+import { avisar, esc, ico, urlMini } from "../util";
 
 const PASSOS = [
   "Deixe o Instagram como <b>conta profissional</b> (Criador ou Empresa) e ligue a uma <b>Página do Facebook</b>.",
@@ -12,8 +12,7 @@ const PASSOS = [
 ];
 
 function linha(p: Post, acao?: string) {
-  const m = miniPost(p);
-  const midia = m ? `<img src="${urlMini(m, 160)}" alt="" />` : `<video src="${urlArquivo(p.arquivos[0])}#t=1" muted preload="metadata"></video>`;
+  const midia = `<img src="${urlMini(miniPost(p), 160)}" alt="" />`;
   const quando = new Date(p.quando).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
   return `<div class="fila-item" data-id="${p.id}">
     ${midia}

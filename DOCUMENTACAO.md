@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.6 |
+| **Versão do documento** | 1.7 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -19,6 +19,7 @@
 | 1.4 | 16/11/2026 | Claude Code | E-01/S04: agenda local em `Social-Midia/agenda/agenda.json` (o Claude também agenda editando o arquivo; o app percebe e atualiza), calendário do mês com miniaturas e status, lista de próximos, editor de post (conteúdo da galeria, dia, hora, rascunho/agendado, legenda com contador de 2200 caracteres e 30 hashtags, pedir legenda pro Claude, tirar da agenda com confirmação), botão Agendar no visualizador da galeria. D-06 registrada (P-03 resolvida como local). Testado: `npm run typecheck` e `npm run build` sem erro; CT-60 a CT-64 com print automático; validação conferida (post inválido devolve 3 motivos); post de teste criado e tirado. SQL: nenhum. |
 | 1.5 | 16/11/2026 | Claude Code | E-01/S05: publicação no Instagram pela API oficial da Meta (post, carrossel e reel), com imagem convertida para JPEG e hospedada como foto temporária não publicada da Página (apagada depois), reel por upload resumable, nova tentativa com recorte 4:5 se a Meta recusar a proporção 3:4, link do post gravado na agenda; rodada a cada minuto com a publicação automática ligada (começa desligada) e trava de 6 h para post atrasado; tela de Publicação (conta conectada, passo a passo do que falta, interruptor, fila, erros com Tentar de novo, publicados); Publicar agora no editor. Galeria ao vivo só avisa mudança real. D-07 registrada (P-02: escrito do zero). Testado: `npm run typecheck` e `npm run build` sem erro; CT-80 e CT-85 conferidos (sem configuração devolve as variáveis que faltam; automática começa desligada); CT-81 a CT-84 dependem da conta na Meta (P-01) e ficam pendentes. SQL: nenhum. |
 | 1.6 | 16/11/2026 | Claude Code | E-01/S06: instalador do Windows (NSIS, `npm run instalador` → `release/Estudio-Setup-1.0.0.exe`, 84 MB, atalho na área de trabalho e no Iniciar, escolhe a pasta), node-pty fora do asar, fontes e xterm empacotados pelo esbuild; User-Agent sem acento e protocolo repassando só o Range (o nome "Estúdio" quebrava as requisições no app empacotado). Validação final: `npm run typecheck` e `npm run build` sem erro; app empacotado (`release/win-unpacked`) aberto com print automático: galeria, terminal com o Claude Code e busca no Pixabay funcionando. E-01 concluída. Pendente do Daniel: instalar o `.exe`, CT-03/CT-05/CT-06 na mão e P-01 (conta na Meta) para CT-81 a CT-84. SQL: nenhum. |
+| 1.7 | 16/11/2026 | Claude Code | E-02/S07: vídeo vira miniatura (quadro em 1 s tirado com o ffmpeg, em cache) e o vídeo só carrega no hover ou ao abrir; editor de post desenhado uma vez só (cada clique muda só o pedaço que mudou) e com status "Já publiquei"; animações (entrada em cascata, imagem surgindo ao carregar com brilho de espera, modal e visualizador entrando e saindo, lâmina deslizando do lado certo, barra no item ativo do menu, botão afundando no clique; respeita "reduzir movimento" do Windows). S08 (abas de conta) tirada a pedido do Daniel: ele troca no próprio terminal (Ctrl+C e `claude-pessoal`). Testado: `npm run typecheck` e `npm run build` sem erro; "Novo post" abre em 49 ms com 35 itens e trocar o conteúdo leva 6 ms (antes travava); prints da galeria de reels e do editor. SQL: nenhum. |
 
 ---
 
@@ -96,6 +97,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Agenda de postagens com calendário e editor (RF-60 a RF-65).
 - Publicação no Instagram pela API oficial da Meta, manual ou automática (RF-80 a RF-85); teste real depende da P-01.
 - Instalador `.exe` do Windows (RNF-03).
+- Miniatura de vídeo, editor sem travar e animações (RF-100 a RF-103).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -121,9 +123,25 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada em andamento (E-01 concluída em 16/11/2026).
+**Em andamento:** E-02/S09 (galeria estilo celular).
 
 Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16/11/2026; decisões D-01 a D-07 em 6.1. Fica com o Daniel a P-01: configurar a conta na Meta para a publicação real (ver 2.5).
+
+#### E-02 — Estúdio mais fluido, duas contas, galeria de verdade e perfil (aprovada em 16/11/2026)
+
+Pedido do Daniel depois de instalar: animações melhores, as duas contas do Claude (`claude` e `claude-pessoal`), o "Novo post" sem travar, a galeria organizada como a do celular (por data e em álbuns, com lugar para adicionar as fotos dele) e uma tela com a cara do perfil do Instagram, nas cores do estúdio, para montar o portfólio.
+
+| ID | Decisão / Pendência | Bloqueia |
+|---|---|---|
+| D-08 | Vídeo vira miniatura (um quadro tirado com o ffmpeg, em cache); o vídeo só carrega ao passar o mouse ou abrir. É o que fazia o "Novo post" travar (todos os reels decodificando juntos). | — |
+| D-09 | Sem abas de conta: o Daniel troca no próprio terminal (Ctrl+C e `claude-pessoal`, a função do perfil do PowerShell, que o terminal do app carrega). S08 tirada do plano em 16/11/2026. | — |
+| D-10 | Galeria em duas vistas, Fotos (tudo por data) e Álbuns (projetos e pastas de material); "Adicionar fotos" copia para `fotos minhas/` e converte HEIC para JPG. O banco do Pixabay continua num item próprio do menu. | — |
+| D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. | — |
+
+| Sprint | Entrega | Depende de | Testes | Status |
+|---|---|---|---|---|
+| S09 | Galeria estilo celular: Fotos por data, Álbuns, Adicionar fotos (HEIC) | S07 | CT-120 a CT-124 | pendente |
+| S10 | Perfil com a cara do Instagram e registro de post já publicado | S09 | CT-130 a CT-133 | pendente |
 
 #### Ideias soltas (ainda sem conversa)
 
@@ -170,6 +188,10 @@ Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16
 | RF-83 | Resultado na agenda: publicado com data, id e link, ou erro com o motivo; Tentar de novo | Alta | `src/main/meta.ts:159` | Implementado |
 | RF-84 | Rodada automática a cada minuto publica os agendados que chegaram na hora, só com a publicação automática ligada | Alta | `src/main/meta.ts:196` | Implementado |
 | RF-85 | Publicar agora no editor e na fila, com confirmação | Média | `src/renderer/telas/agenda.ts:183`, `src/renderer/telas/publicar.ts:54` | Implementado |
+| RF-100 | Miniatura de vídeo: um quadro tirado com o ffmpeg (do PATH ou do ffmpegio do Social-Midia), em cache; vídeo só carrega no hover | Alta | `src/main/arquivos.ts:45`, `src/renderer/util.ts:68` | Implementado |
+| RF-101 | Editor de post sem redesenho: grade de conteúdo com um ouvinte só, prévia, status e contador atualizados à parte | Alta | `src/renderer/telas/agenda.ts:98` | Implementado |
+| RF-102 | Animações: entrada em cascata, imagem surgindo ao carregar, modal/visualizador com entrada e saída, lâmina deslizando, destaque no menu, clique com retorno | Média | `src/renderer/estilo/app.css:305`, `src/renderer/visualizador.ts:70` | Implementado |
+| RF-103 | Status "Já publiquei" no editor, para registrar post feito na mão | Média | `src/renderer/telas/agenda.ts:90` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -228,6 +250,7 @@ Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16
 | RN-10 | Post agendado atrasado mais de 6 h (app fechado) não sai sozinho: vira erro para o Daniel conferir (`src/main/meta.ts:194`) | RF-84 |
 | RN-11 | Se a Meta recusar a proporção 3:4, tenta de novo com recorte 4:5 no centro (`src/main/meta.ts:176`) | RF-81 |
 | RN-12 | Token e IDs da Meta só no `.env` do Social-Midia, lidos no processo principal; a tela mostra só os nomes das variáveis (`src/main/meta.ts:65`) | RF-80 |
+| RN-13 | Com "reduzir movimento" ligado no Windows, as animações ficam instantâneas (`src/renderer/estilo/app.css`) | RF-102 |
 
 ---
 
@@ -324,6 +347,10 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-84 | RF-84, RN-10 | Automática | Ligar, agendar para daqui a 2 min | Publica sozinho na hora (pendente: P-01) |
 | CT-85 | RN-09 | Começa desligada | Abrir o app pela primeira vez | Interruptor desligado e travado sem conta |
 | CT-90 | RNF-03, RNF-04 | App empacotado | `npm run instalador`, abrir `release/win-unpacked/Estúdio.exe` | Galeria, terminal com o Claude e Pixabay funcionando |
+| CT-100 | RF-100 | Reels na galeria | Galeria > Reels | Quadro do vídeo na grade; toca ao passar o mouse |
+| CT-101 | RF-101 | Novo post rápido | Agenda > Novo post, clicar em itens | Abre na hora e a troca é instantânea |
+| CT-102 | RF-102 | Animações | Trocar de tela, abrir carrossel e avançar | Itens entram em cascata, lâmina desliza |
+| CT-103 | RF-103 | Já publiquei | Editor > Já publiquei > Salvar | Post registrado como publicado |
 
 ---
 
@@ -378,6 +405,11 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RN-12 | Segredos no .env | CT-80 | `src/main/meta.ts:65` | Implementado |
 | RNF-03 | Instalador | CT-90 | `package.json` (build) | Implementado |
 | RNF-04 | User-Agent ASCII | CT-90 | `src/main/main.ts:34` | Implementado |
+| RF-100 | Miniatura de vídeo | CT-100 | `src/main/arquivos.ts:45` | Implementado |
+| RF-101 | Editor sem travar | CT-101 | `src/renderer/telas/agenda.ts:98` | Implementado |
+| RF-102 | Animações | CT-102 | `src/renderer/estilo/app.css:305` | Implementado |
+| RF-103 | Já publiquei | CT-103 | `src/renderer/telas/agenda.ts:90` | Implementado |
+| RN-13 | Reduzir movimento | CT-102 | `src/renderer/estilo/app.css` | Implementado |
 
 ---
 

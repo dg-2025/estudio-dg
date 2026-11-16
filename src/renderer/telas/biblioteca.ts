@@ -1,7 +1,7 @@
 // Tela Biblioteca (RF-40 a RF-43): pastas de material do Social-Midia e a busca no banco do Pixabay.
 import type { Resultado, Secao } from "../../preload/preload";
 import { abrirVisualizador, type Midia } from "../visualizador";
-import { avisar, esc, ico, urlArquivo, urlMini } from "../util";
+import { avisar, cascata, esc, ico, ligarVideoNoHover, urlMini } from "../util";
 
 let aba = "pixabay";
 let termo = "";
@@ -41,20 +41,16 @@ function pasta(el: HTMLElement, s: Secao) {
       ${s.itens
         .map((it, i) =>
           it.tipo === "video"
-            ? `<button class="tile reel" data-i="${i}"><video src="${urlArquivo(it.rel)}#t=1" muted preload="metadata" loop></video><span class="selo">${ico("play", 13)}</span><span class="tile-nome">${esc(it.nome)}</span></button>`
-            : `<button class="tile" data-i="${i}"><img src="${urlMini(it.rel, 360)}" loading="lazy" alt="" /><span class="tile-nome">${esc(it.nome)}</span></button>`,
+            ? `<button class="tile reel" data-i="${i}" data-video="${esc(it.rel)}" ${cascata(i)}><img src="${urlMini(it.rel, 360)}" loading="lazy" alt="" /><span class="selo">${ico("play", 13)}</span><span class="tile-nome">${esc(it.nome)}</span></button>`
+            : `<button class="tile" data-i="${i}" ${cascata(i)}><img src="${urlMini(it.rel, 360)}" loading="lazy" alt="" /><span class="tile-nome">${esc(it.nome)}</span></button>`,
         )
         .join("")}
     </div>`;
   el.querySelectorAll<HTMLElement>(".tile").forEach((t) => {
     const i = Number(t.dataset.i);
     t.addEventListener("click", () => abrirVisualizador(midias[i], [], midias));
-    const v = t.querySelector("video");
-    if (v) {
-      t.addEventListener("mouseenter", () => v.play().catch(() => {}));
-      t.addEventListener("mouseleave", () => v.pause());
-    }
   });
+  ligarVideoNoHover(el);
 }
 
 async function pixabay(el: HTMLElement) {

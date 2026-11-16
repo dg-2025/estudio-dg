@@ -64,4 +64,27 @@ export async function mandarProClaude(rel: string, texto = "") {
   avisar("Mandado pra conversa, é só completar");
 }
 
+// vídeo pesado só carrega com o mouse em cima: a miniatura é um quadro (estudio://mini), o <video> nasce no hover (D-08)
+export function ligarVideoNoHover(raiz: HTMLElement) {
+  if (raiz.dataset.videoHover) return; // a área de conteúdo é a mesma entre telas: liga uma vez só
+  raiz.dataset.videoHover = "1";
+  raiz.addEventListener("mouseover", (e) => {
+    const t = (e.target as HTMLElement).closest<HTMLElement>("[data-video]");
+    if (!t || t.querySelector("video")) return;
+    const v = document.createElement("video");
+    v.src = urlArquivo(t.dataset.video!);
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.className = "video-hover";
+    v.addEventListener("playing", () => v.classList.add("tocando"));
+    t.appendChild(v);
+    v.play().catch(() => {});
+    t.addEventListener("mouseleave", () => v.remove(), { once: true });
+  });
+}
+
+// cascata: cada item entra um pouco depois do anterior (limite para não demorar em grade grande)
+export const cascata = (i: number) => `style="--i:${Math.min(i, 24)}"`;
+
 export const tiposNome: Record<string, string> = { capa: "Capa", carrossel: "Carrossel", reel: "Reel", folha: "Folha" };

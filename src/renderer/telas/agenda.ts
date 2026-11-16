@@ -1,6 +1,6 @@
 // Tela Agenda (RF-60 a RF-65): calendário do mês com as miniaturas e o editor de post.
 import type { Item, Post, Projeto } from "../../preload/preload";
-import { avisar, claude, esc, ico, urlArquivo, urlMini } from "../util";
+import { avisar, claude, esc, ico, urlMini } from "../util";
 
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -10,12 +10,9 @@ let mes = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
 const z = (n: number) => String(n).padStart(2, "0");
 const diaChave = (d: Date) => `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`;
 const hora = (q: string) => q.slice(11, 16);
-export const miniPost = (p: Post) => (p.formato === "reel" ? p.capa ?? "" : p.arquivos[0]);
-
-function thumb(p: Post) {
-  const m = miniPost(p);
-  return m ? `<img src="${urlMini(m, 160)}" alt="" />` : `<video src="${urlArquivo(p.arquivos[0])}#t=1" muted preload="metadata"></video>`;
-}
+// miniatura do post: capa do reel se tiver; senão o 1º arquivo (vídeo vira um quadro pelo estudio://mini, D-08)
+export const miniPost = (p: Post) => (p.formato === "reel" ? p.capa ?? p.arquivos[0] : p.arquivos[0]);
+const thumb = (p: Post, w = 160) => `<img src="${urlMini(miniPost(p), w)}" alt="" />`;
 
 export async function telaAgenda(el: HTMLElement) {
   const { posts } = await window.estudio.agenda.ler();
@@ -30,7 +27,7 @@ export async function telaAgenda(el: HTMLElement) {
     d.setDate(inicio.getDate() + i);
     const k = diaChave(d);
     const doDia = porDia.get(k) ?? [];
-    return `<div class="dia ${d.getMonth() !== mes.getMonth() ? "fora" : ""} ${k === hoje ? "hoje" : ""}" data-dia="${k}">
+    return `<div class="dia ${d.getMonth() !== mes.getMonth() ? "fora" : ""} ${k === hoje ? "hoje" : ""}" data-dia="${k}" style="--i:${i}">
       <div class="dia-num">${d.getDate()}</div>
       <div class="dia-posts">${doDia
         .slice(0, 3)
@@ -77,133 +74,160 @@ export async function telaAgenda(el: HTMLElement) {
   el.querySelectorAll<HTMLElement>(".dia").forEach((d) => d.addEventListener("dblclick", () => abrirEditor({ quando: `${d.dataset.dia}T19:00` }, () => telaAgenda(el))));
 }
 
-// ---------- editor de post (novo ou existente); também aberto pela galeria ("Agendar")
+// ---------- editor de post (novo ou existente); também aberto pela galeria ("Agendar") e pelo Perfil
 const formatoDe = (it: Item) => (it.tipo === "carrossel" ? "carrossel" : it.tipo === "reel" ? "reel" : "post");
 const arquivosDe = (it: Item) => (it.tipo === "carrossel" ? it.laminas ?? [it.rel] : [it.rel]);
+const ESCOLHIVEIS: { s: Post["status"]; nome: string }[] = [
+  { s: "rascunho", nome: "Rascunho" },
+  { s: "agendado", nome: "Agendado" },
+  { s: "publicado", nome: "Já publiquei" }, // post feito na mão no Instagram, só para o Perfil (D-11)
+];
 
 export async function abrirEditor(base: Partial<Post> & { item?: Item }, aoSalvar: () => void = () => {}) {
   const projetos: Projeto[] = await window.estudio.galeria.listar();
   const itens = projetos.flatMap((p) => p.itens).filter((i) => i.tipo !== "folha");
   const amanha = new Date(Date.now() + 86400000);
-  const p: Partial<Post> = {
-    status: "agendado",
-    legenda: "",
-    quando: `${diaChave(amanha)}T19:00`,
-    ...base,
-  };
+  const p: Partial<Post> = { status: "agendado", legenda: "", quando: `${diaChave(amanha)}T19:00`, ...base };
   if (base.item) {
     p.formato = formatoDe(base.item);
     p.arquivos = arquivosDe(base.item);
   }
+  const contaTags = (t: string) => t.match(/#[\p{L}\d_]+/gu)?.length ?? 0;
   const fundo = document.createElement("div");
   fundo.className = "modal-fundo";
-  document.body.appendChild(fundo);
-  const fechar = () => fundo.remove();
-
-  const desenhar = () => {
-    const tags = p.legenda?.match(/#[\p{L}\d_]+/gu)?.length ?? 0;
-    const sel = p.arquivos?.length ? (p.formato === "reel" ? `<video src="${urlArquivo(p.arquivos[0])}#t=1" muted></video>` : `<img src="${urlMini(p.arquivos[0], 420)}" alt="" />`) : `<div class="sem-exemplo">${ico("galeria", 26)}</div>`;
-    fundo.innerHTML = `
-      <div class="modal">
-        <header class="modal-topo"><h2>${p.id ? "Editar post" : "Novo post"}</h2><button class="botao-ico" data-a="fechar">${ico("fechar")}</button></header>
-        <div class="modal-corpo editor">
-          <div class="editor-midia">
-            <div class="editor-previa">${sel}${p.formato === "carrossel" ? `<span class="selo">${ico("pilha", 14)}${p.arquivos?.length}</span>` : ""}</div>
-            <label class="rotulo">Conteúdo da galeria</label>
-            <div class="escolher">${itens
-              .slice(0, 60)
-              .map((it) => `<button class="escolha ${p.arquivos?.[0] === arquivosDe(it)[0] ? "ativa" : ""}" data-item="${esc(it.id)}" title="${esc(it.titulo)}">${it.tipo === "reel" ? `<video src="${urlArquivo(it.rel)}#t=1" muted preload="metadata"></video>` : `<img src="${urlMini(it.rel, 160)}" loading="lazy" alt="" />`}</button>`)
-              .join("")}</div>
+  // desenhado uma vez só; cada clique muda só o pedaço que mudou (o redesenho inteiro era o que travava, D-08)
+  fundo.innerHTML = `
+    <div class="modal">
+      <header class="modal-topo"><h2>${p.id ? "Editar post" : "Novo post"}</h2><button class="botao-ico" data-a="fechar">${ico("fechar")}</button></header>
+      <div class="modal-corpo editor">
+        <div class="editor-midia">
+          <div class="editor-previa" id="previa"></div>
+          <label class="rotulo">Conteúdo da galeria <span class="contador">${itens.length}</span></label>
+          <div class="escolher">${itens
+            .map((it) => `<button class="escolha ${it.tipo}" data-item="${esc(it.id)}" title="${esc(it.titulo)}"><img src="${urlMini(it.rel, 160)}" loading="lazy" alt="" />${it.tipo === "reel" ? `<span class="mini-selo">${ico("play", 10)}</span>` : it.tipo === "carrossel" ? `<span class="mini-selo">${ico("pilha", 10)}</span>` : ""}</button>`)
+            .join("")}</div>
+        </div>
+        <div class="editor-campos">
+          <div class="linha">
+            <div><label class="rotulo">Dia</label><input type="date" id="f-dia" value="${p.quando?.slice(0, 10)}" /></div>
+            <div><label class="rotulo">Hora</label><input type="time" id="f-hora" value="${p.quando?.slice(11, 16)}" /></div>
           </div>
-          <div class="editor-campos">
-            <div class="linha">
-              <div><label class="rotulo">Dia</label><input type="date" id="f-dia" value="${p.quando?.slice(0, 10)}" /></div>
-              <div><label class="rotulo">Hora</label><input type="time" id="f-hora" value="${p.quando?.slice(11, 16)}" /></div>
-            </div>
-            <label class="rotulo">Status</label>
-            <div class="alternar largo">${["rascunho", "agendado"].map((s) => `<button type="button" data-s="${s}" class="${p.status === s ? "ativo" : ""}">${STATUS_NOME[s]}</button>`).join("")}${p.status && !["rascunho", "agendado"].includes(p.status) ? `<span class="pilula ${p.status}">${STATUS_NOME[p.status]}</span>` : ""}</div>
-            <label class="rotulo">Legenda <span class="contador ${(p.legenda?.length ?? 0) > 2200 ? "estourou" : ""}">${p.legenda?.length ?? 0}/2200 · ${tags}/30 hashtags</span></label>
-            <textarea id="f-legenda" rows="10" placeholder="Escreve a legenda ou pede pro Claude">${esc(p.legenda ?? "")}</textarea>
-            ${p.erro ? `<p class="erro-post">${ico("fechar", 14)} ${esc(p.erro)}</p>` : ""}
-            ${p.link ? `<p class="bib-desc">Publicado: <a href="${esc(p.link)}" target="_blank">${esc(p.link)}</a></p>` : ""}
-            <div class="editor-acoes">
-              <button class="botao" data-a="legenda">${ico("claude", 15)}Pedir legenda pro Claude</button>
-              ${p.id ? `<button class="botao perigo" data-a="remover">${ico("lixo", 15)}Tirar da agenda</button>` : ""}
-              ${p.id && p.status !== "publicado" ? `<button class="botao" data-a="publicar">${ico("publicar", 15)}Publicar agora</button>` : ""}
-              <span style="flex:1"></span>
-              <button class="botao principal" data-a="salvar">${ico("ok", 15)}Salvar</button>
-            </div>
+          <label class="rotulo">Status</label>
+          <div class="alternar largo" id="status">${ESCOLHIVEIS.map((x) => `<button type="button" data-s="${x.s}">${x.nome}</button>`).join("")}</div>
+          <label class="rotulo">Legenda <span class="contador" id="contador"></span></label>
+          <textarea id="f-legenda" rows="10" placeholder="Escreve a legenda ou pede pro Claude">${esc(p.legenda ?? "")}</textarea>
+          ${p.erro ? `<p class="erro-post">${ico("fechar", 14)} ${esc(p.erro)}</p>` : ""}
+          ${p.link ? `<p class="bib-desc">Publicado: <a href="${esc(p.link)}" target="_blank">${esc(p.link)}</a></p>` : ""}
+          <div class="editor-acoes">
+            <button class="botao" data-a="legenda">${ico("claude", 15)}Pedir legenda pro Claude</button>
+            ${p.id ? `<button class="botao perigo" data-a="remover">${ico("lixo", 15)}Tirar da agenda</button>` : ""}
+            ${p.id && p.status !== "publicado" ? `<button class="botao" data-a="publicar">${ico("publicar", 15)}Publicar agora</button>` : ""}
+            <span style="flex:1"></span>
+            <button class="botao principal" data-a="salvar">${ico("ok", 15)}Salvar</button>
           </div>
         </div>
-      </div>`;
-    const leg = fundo.querySelector<HTMLTextAreaElement>("#f-legenda")!;
-    leg.addEventListener("input", () => {
-      p.legenda = leg.value;
-      const c = fundo.querySelector(".contador")!;
-      c.textContent = `${leg.value.length}/2200 · ${leg.value.match(/#[\p{L}\d_]+/gu)?.length ?? 0}/30 hashtags`;
-      c.classList.toggle("estourou", leg.value.length > 2200);
-    });
-    const ler = () => {
-      p.quando = `${fundo.querySelector<HTMLInputElement>("#f-dia")!.value}T${fundo.querySelector<HTMLInputElement>("#f-hora")!.value}`;
-      p.legenda = leg.value;
-    };
-    fundo.querySelectorAll<HTMLElement>("[data-item]").forEach((b) =>
-      b.addEventListener("click", () => {
-        ler();
-        const it = itens.find((i) => i.id === b.dataset.item)!;
-        p.formato = formatoDe(it);
-        p.arquivos = arquivosDe(it);
-        desenhar();
-      }),
-    );
-    fundo.querySelectorAll<HTMLElement>("[data-s]").forEach((b) =>
-      b.addEventListener("click", () => {
-        ler();
-        p.status = b.dataset.s as Post["status"];
-        desenhar();
-      }),
-    );
-    fundo.querySelectorAll<HTMLElement>("[data-a]").forEach((b) =>
-      b.addEventListener("click", async () => {
-        const a = b.dataset.a;
-        if (a === "fechar") return fechar();
-        ler();
-        if (a === "salvar") {
-          const r = await window.estudio.agenda.salvar(p as Post);
-          if (!r.ok) return avisar(r.erros.join(" · "));
-          avisar(p.status === "agendado" ? "Agendado" : "Rascunho salvo");
-          fechar();
-          aoSalvar();
-        } else if (a === "remover") {
-          if (!confirm("Tirar este post da agenda? O conteúdo continua na galeria.")) return;
-          await window.estudio.agenda.remover(p.id!);
-          avisar("Tirado da agenda");
-          fechar();
-          aoSalvar();
-        } else if (a === "publicar") {
-          const salvo = await window.estudio.agenda.salvar(p as Post);
-          if (!salvo.ok) return avisar(salvo.erros.join(" · "));
-          if (!confirm("Publicar agora no Instagram?")) return;
-          avisar("Publicando…");
-          const r = await window.estudio.meta.publicar(p.id!);
-          avisar(r.ok ? "Publicado no Instagram" : `Falhou: ${r.erro}`);
-          fechar();
-          aoSalvar();
-        } else if (a === "legenda") {
-          if (!p.arquivos?.length) return avisar("Escolha o conteúdo primeiro");
-          const r = p.id ? p : await window.estudio.agenda.salvar({ ...(p as Post), status: "rascunho" }).then((x) => (x.ok ? x.post : null));
-          if (!r) return avisar("Confira data e conteúdo antes");
-          const primeiro = r.arquivos?.[0] ?? "";
-          const abs = await window.estudio.arquivo.absoluto(r.formato === "carrossel" ? primeiro.replace(/\/[^/]+$/, "") : primeiro);
-          claude.abrir();
-          claude.escrever(`escreve a legenda do post "${abs}" (CTA comenta ZAP, sem emoji, no estilo orgânico) e grava no agenda/agenda.json no post ${r.id}`);
-          avisar("Pedido na conversa: aperta Enter no terminal");
-          fechar();
-          aoSalvar();
-        }
-      }),
-    );
+      </div>
+    </div>`;
+  document.body.appendChild(fundo);
+  requestAnimationFrame(() => fundo.classList.add("visivel"));
+  const fechar = () => {
+    fundo.classList.remove("visivel");
+    setTimeout(() => fundo.remove(), 200);
   };
+  const $f = <T extends HTMLElement>(sel: string) => fundo.querySelector(sel) as T;
+  const leg = $f<HTMLTextAreaElement>("#f-legenda");
+
+  const mostrarPrevia = () => {
+    const pr = $f<HTMLElement>("#previa");
+    pr.innerHTML = p.arquivos?.length
+      ? `<img src="${urlMini(p.formato === "reel" ? p.capa ?? p.arquivos[0] : p.arquivos[0], 520)}" alt="" />${p.formato === "carrossel" ? `<span class="selo">${ico("pilha", 14)}${p.arquivos.length}</span>` : p.formato === "reel" ? `<span class="selo">${ico("play", 12)}reel</span>` : ""}`
+      : `<div class="sem-exemplo">${ico("galeria", 26)}<span>Escolha o conteúdo abaixo</span></div>`;
+    const atual = p.arquivos?.[0];
+    fundo.querySelectorAll<HTMLElement>("[data-item]").forEach((b) => {
+      const it = itens.find((i) => i.id === b.dataset.item)!;
+      b.classList.toggle("ativa", arquivosDe(it)[0] === atual);
+    });
+  };
+  const mostrarStatus = () => fundo.querySelectorAll<HTMLElement>("[data-s]").forEach((b) => b.classList.toggle("ativo", b.dataset.s === p.status));
+  const mostrarContador = () => {
+    const c = $f<HTMLElement>("#contador");
+    c.textContent = `${leg.value.length}/2200 · ${contaTags(leg.value)}/30 hashtags`;
+    c.classList.toggle("estourou", leg.value.length > 2200 || contaTags(leg.value) > 30);
+  };
+  mostrarPrevia();
+  mostrarStatus();
+  mostrarContador();
+  fundo.querySelector(".escolha.ativa")?.scrollIntoView({ block: "nearest" });
+
+  leg.addEventListener("input", () => {
+    p.legenda = leg.value;
+    mostrarContador();
+  });
+  const ler = () => {
+    p.quando = `${$f<HTMLInputElement>("#f-dia").value}T${$f<HTMLInputElement>("#f-hora").value}`;
+    p.legenda = leg.value;
+  };
+  // um ouvinte só para a grade inteira (dezenas de itens)
+  $f<HTMLElement>(".escolher").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-item]");
+    if (!b) return;
+    const it = itens.find((i) => i.id === b.dataset.item)!;
+    p.formato = formatoDe(it);
+    p.arquivos = arquivosDe(it);
+    mostrarPrevia();
+  });
+  $f<HTMLElement>("#status").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-s]");
+    if (!b) return;
+    p.status = b.dataset.s as Post["status"];
+    mostrarStatus();
+  });
+  fundo.querySelectorAll<HTMLElement>("[data-a]").forEach((b) =>
+    b.addEventListener("click", async () => {
+      const a = b.dataset.a;
+      if (a === "fechar") return fechar();
+      ler();
+      if (a === "salvar") {
+        const r = await window.estudio.agenda.salvar(p as Post);
+        if (!r.ok) return avisar(r.erros.join(" · "));
+        avisar(p.status === "agendado" ? "Agendado" : p.status === "publicado" ? "Registrado como publicado" : "Rascunho salvo");
+        fechar();
+        aoSalvar();
+      } else if (a === "remover") {
+        if (!confirm("Tirar este post da agenda? O conteúdo continua na galeria.")) return;
+        await window.estudio.agenda.remover(p.id!);
+        avisar("Tirado da agenda");
+        fechar();
+        aoSalvar();
+      } else if (a === "publicar") {
+        const salvo = await window.estudio.agenda.salvar(p as Post);
+        if (!salvo.ok) return avisar(salvo.erros.join(" · "));
+        if (!confirm("Publicar agora no Instagram?")) return;
+        avisar("Publicando…");
+        const r = await window.estudio.meta.publicar(p.id!);
+        avisar(r.ok ? "Publicado no Instagram" : `Falhou: ${r.erro}`);
+        fechar();
+        aoSalvar();
+      } else if (a === "legenda") {
+        if (!p.arquivos?.length) return avisar("Escolha o conteúdo primeiro");
+        const r = p.id ? p : await window.estudio.agenda.salvar({ ...(p as Post), status: "rascunho" }).then((x) => (x.ok ? x.post : null));
+        if (!r) return avisar("Confira data e conteúdo antes");
+        const primeiro = r.arquivos?.[0] ?? "";
+        const abs = await window.estudio.arquivo.absoluto(r.formato === "carrossel" ? primeiro.replace(/\/[^/]+$/, "") : primeiro);
+        claude.abrir();
+        claude.escrever(`escreve a legenda do post "${abs}" (CTA comenta ZAP, sem emoji, no estilo orgânico) e grava no agenda/agenda.json no post ${r.id}`);
+        avisar("Pedido na conversa: aperta Enter no terminal");
+        fechar();
+        aoSalvar();
+      }
+    }),
+  );
   fundo.addEventListener("click", (e) => e.target === fundo && fechar());
-  desenhar();
+  const tecla = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      fechar();
+      window.removeEventListener("keydown", tecla);
+    }
+  };
+  window.addEventListener("keydown", tecla);
 }

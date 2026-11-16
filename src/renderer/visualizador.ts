@@ -22,6 +22,7 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
   document.body.appendChild(fundo);
   let atual = m;
   let lam = 0;
+  let direcao = 0; // -1 voltou, 1 avançou: a mídia entra deslizando do lado certo
 
   const acoes: Acao[] = m.url
     ? acoesExtras
@@ -39,7 +40,7 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
       return `
         <div class="visual-carrossel">
           <button class="visual-seta esq" data-a="ant" ${lam === 0 ? "disabled" : ""}>${ico("esq", 22)}</button>
-          <img class="visual-midia" src="${urlArquivo(atual.laminas[lam])}" alt="" />
+          <img class="visual-midia entra${direcao < 0 ? " da-esq" : direcao > 0 ? " da-dir" : ""}" src="${urlArquivo(atual.laminas[lam])}" alt="" />
           <button class="visual-seta dir" data-a="prox" ${lam === n - 1 ? "disabled" : ""}>${ico("dir", 22)}</button>
         </div>
         <div class="visual-pontos">${atual.laminas.map((_, i) => `<button class="${i === lam ? "ativo" : ""}" data-l="${i}"></button>`).join("")}</div>`;
@@ -66,6 +67,7 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
   const ir = (d: number) => {
     const n = atual.laminas?.length ?? 0;
     if (n && lam + d >= 0 && lam + d < n) {
+      direcao = d;
       lam += d;
       desenhar();
     } else if (lista) trocarItem(d);
@@ -75,6 +77,7 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
     const i = lista.indexOf(atual) + d;
     if (i < 0 || i >= lista.length) return;
     atual = lista[i];
+    direcao = d;
     lam = d < 0 && atual.laminas ? atual.laminas.length - 1 : 0;
     desenhar();
   };
@@ -86,6 +89,7 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
     if (!b) return;
     if (b.dataset.acao) return acoes[Number(b.dataset.acao)].fazer(atual);
     if (b.dataset.l) {
+      direcao = Math.sign(Number(b.dataset.l) - lam);
       lam = Number(b.dataset.l);
       return desenhar();
     }
@@ -99,8 +103,9 @@ export function abrirVisualizador(m: Midia, acoesExtras: Acao[] = [], lista?: Mi
   window.addEventListener("keydown", tecla);
   fechar = () => {
     window.removeEventListener("keydown", tecla);
-    fundo.remove();
+    fundo.classList.remove("visivel");
     fechar = null;
+    setTimeout(() => fundo.remove(), 220);
   };
   desenhar();
   requestAnimationFrame(() => fundo.classList.add("visivel"));

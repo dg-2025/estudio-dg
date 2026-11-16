@@ -1,7 +1,7 @@
 // Tela Galeria (RF-20, RF-21, RF-23, RF-24): tudo o que já foi feito, por projeto, em grade de perfil.
 import type { Item, Projeto } from "../../preload/preload";
 import { type Acao, abrirVisualizador, type Midia } from "../visualizador";
-import { esc, ico, tiposNome, urlArquivo, urlMini } from "../util";
+import { cascata, esc, ico, ligarVideoNoHover, tiposNome, urlMini } from "../util";
 
 type Filtro = "tudo" | "capa" | "carrossel" | "reel" | "folha";
 let filtro: Filtro = "tudo";
@@ -16,14 +16,11 @@ export const paraMidia = (it: Item, p?: Projeto): Midia => ({
   laminas: it.laminas,
 });
 
-function tile(it: Item) {
+function tile(it: Item, i: number) {
   const selo =
     it.tipo === "carrossel" ? `<span class="selo">${ico("pilha", 15)}${it.laminas?.length}</span>` : it.tipo === "reel" ? `<span class="selo">${ico("play", 13)}</span>` : "";
-  const midia =
-    it.tipo === "reel"
-      ? `<video src="${urlArquivo(it.rel)}#t=1.2" muted preload="metadata" playsinline loop></video>`
-      : `<img src="${urlMini(it.rel, it.tipo === "folha" ? 600 : 420)}" loading="lazy" alt="" />`;
-  return `<button class="tile ${it.tipo}" data-id="${esc(it.id)}">${midia}${selo}<span class="tile-nome">${esc(it.titulo)}</span></button>`;
+  const midia = `<img src="${urlMini(it.rel, it.tipo === "folha" ? 600 : 420)}" loading="lazy" alt="" />`;
+  return `<button class="tile ${it.tipo}" data-id="${esc(it.id)}" ${it.tipo === "reel" ? `data-video="${esc(it.rel)}"` : ""} ${cascata(i)}>${midia}${selo}<span class="tile-nome">${esc(it.titulo)}</span></button>`;
 }
 
 export async function telaGaleria(el: HTMLElement) {
@@ -47,7 +44,7 @@ export async function telaGaleria(el: HTMLElement) {
       ${
         visiveis.length
           ? visiveis
-              .map(({ p, itens }) => `<section class="projeto"><h2 class="projeto-nome">${esc(p.nome)}<span>${p.data}</span></h2><div class="perfil">${itens.map(tile).join("")}</div></section>`)
+              .map(({ p, itens }) => `<section class="projeto"><h2 class="projeto-nome">${esc(p.nome)}<span>${p.data}</span></h2><div class="perfil">${itens.map((it, i) => tile(it, i)).join("")}</div></section>`)
               .join("")
           : `<div class="vazio"><h2>Nada por aqui ainda</h2><p>Quando o Claude renderizar capas, carrosséis ou reels em <code>projetos/*/3-final</code>, eles aparecem aqui.</p></div>`
       }
@@ -63,10 +60,6 @@ export async function telaGaleria(el: HTMLElement) {
   el.querySelectorAll<HTMLElement>(".tile").forEach((t) => {
     const i = lista.findIndex((x) => x.it.id === t.dataset.id);
     t.addEventListener("click", () => abrirVisualizador(midias[i], acoesGaleria, midias));
-    const v = t.querySelector("video");
-    if (v) {
-      t.addEventListener("mouseenter", () => v.play().catch(() => {}));
-      t.addEventListener("mouseleave", () => v.pause());
-    }
   });
+  ligarVideoNoHover(el);
 }

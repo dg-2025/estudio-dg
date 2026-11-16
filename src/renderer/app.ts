@@ -27,7 +27,7 @@ function saudacao() {
 
 function telaInicio(el: HTMLElement) {
   const cards = TELAS.slice(1)
-    .map((t) => `<button class="card" data-ir="${t.id}"><div class="card-ico">${ico(t.icone, 20)}</div><h3>${t.nome}</h3><p>${t.desc}</p><div class="quando">${t.sprint ? `chega na ${t.sprint}` : "abrir"}</div></button>`)
+    .map((t, i) => `<button class="card" data-ir="${t.id}" style="--i:${i}"><div class="card-ico">${ico(t.icone, 20)}</div><h3>${t.nome}</h3><p>${t.desc}</p><div class="quando">${t.sprint ? `chega na ${t.sprint}` : "abrir"}</div></button>`)
     .join("");
   el.innerHTML = `
     <div class="tela">
@@ -186,6 +186,10 @@ escolher.addEventListener("change", () => {
   anexar(Array.from(escolher.files ?? []));
   escolher.value = "";
 });
+
+// imagem aparece suave quando termina de carregar (sem pulo de grade vazia)
+document.addEventListener("load", (e) => (e.target as HTMLElement).tagName === "IMG" && (e.target as HTMLElement).classList.add("pronta"), true);
+document.addEventListener("error", (e) => (e.target as HTMLElement).tagName === "IMG" && (e.target as HTMLElement).classList.add("pronta", "falhou"), true);
 
 ir("inicio");
 (window as unknown as { estudioIr: typeof ir }).estudioIr = ir; // usado pela conferência visual (ESTUDIO_JS)
