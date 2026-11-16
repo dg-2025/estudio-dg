@@ -379,3 +379,49 @@ img.pronta { opacity: 1 !important; }
 .album-titulo { font-family: var(--serifa); font-weight: 400; font-size: 30px; margin: 0 0 var(--e4); text-transform: capitalize; display: flex; align-items: baseline; gap: var(--e3); }
 .album-titulo span { font-family: var(--sans); font-size: 13px; color: var(--texto-3); text-transform: none; }
 .album img, .album-capa img { opacity: 0; transition: opacity 320ms ease; }
+
+/* ---------- S10: perfil com a cara do Instagram ---------- */
+.tela.ig { max-width: 620px; }
+.ig-coluna { display: flex; flex-direction: column; }
+.ig-topo { display: flex; align-items: center; gap: 6px; font-size: 20px; margin-bottom: var(--e4); }
+.ig-topo b { font-weight: 700; }
+.ig-seta { transform: rotate(90deg); color: var(--texto-2); }
+.ig-ponto { width: 7px; height: 7px; border-radius: 99px; background: var(--acento); }
+.ig-cabeca { display: flex; align-items: center; gap: var(--e6); }
+.ig-avatar { width: 96px; height: 96px; border-radius: 99px; padding: 3px; background: conic-gradient(from 210deg, var(--acento), #f0ca76, var(--acento-forte), var(--acento)); flex: 0 0 auto; }
+.ig-avatar img { width: 100%; height: 100%; border-radius: 99px; object-fit: cover; border: 3px solid var(--fundo); display: block; opacity: 1; }
+.ig-numeros { flex: 1; display: flex; justify-content: space-around; }
+.ig-numeros div { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ig-numeros b { font-size: 19px; font-weight: 700; }
+.ig-numeros span { color: var(--texto-2); font-size: 13px; }
+.ig-nome { font-weight: 700; margin-top: var(--e4); font-size: 15px; }
+.ig-bio { white-space: pre-line; color: var(--texto); line-height: 1.45; margin-top: 2px; font-size: 14px; user-select: text; }
+.ig-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 4px; font-weight: 600; text-decoration: none; font-size: 14px; }
+.ig-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: var(--e2); margin-top: var(--e4); }
+.ig-botoes .botao { background: var(--painel-2); border-color: var(--painel-2); font-weight: 600; padding: 9px; }
+.ig-destaques { display: flex; gap: var(--e5); margin: var(--e5) 0 var(--e4); overflow-x: auto; }
+.ig-destaque { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; color: var(--texto); }
+.ig-circulo { width: 64px; height: 64px; border-radius: 99px; display: grid; place-items: center; background: var(--painel-2); border: 2px solid var(--borda-forte); color: var(--texto-2); transition: border-color var(--rapido), color var(--rapido); }
+.ig-destaque:hover .ig-circulo { border-color: var(--acento); color: var(--acento); }
+.ig-circulo.novo { background: transparent; border-style: dashed; }
+.ig-abas { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--borda); margin: 0 -2px; }
+.ig-abas button { padding: 12px 0; display: flex; justify-content: center; color: var(--texto-3); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color var(--rapido), border-color var(--rapido); }
+.ig-abas button.ativa { color: var(--texto); border-bottom-color: var(--acento); }
+.ig-rascunhos { display: flex; align-items: center; gap: 8px; color: var(--texto-2); font-size: 12px; padding: var(--e2) 0; }
+.ig-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 2px -2px 0; }
+.ig-tile { position: relative; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; background: var(--painel); }
+.ig-tile img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform var(--medio), opacity 320ms ease, filter var(--medio); }
+.ig-tile:hover img { transform: scale(1.04); }
+.ig-tile.futuro img { filter: saturate(0.75) brightness(0.8); }
+.ig-tile.rascunho img { filter: grayscale(0.6) brightness(0.6); }
+.ig-selo { position: absolute; top: 7px; right: 7px; color: #fff; filter: drop-shadow(0 1px 3px rgba(0,0,0,.6)); }
+.ig-quando { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 99px; background: rgba(217, 119, 87, 0.92); color: var(--fundo); font-size: 11px; font-weight: 700; }
+.ig-tile.rascunho .ig-quando { background: rgba(43, 41, 38, 0.9); color: var(--texto-2); }
+.ig-vazio { padding: var(--e6) var(--e4); }
+.ig-nota { color: var(--texto-3); font-size: 12px; margin-top: var(--e4); text-align: center; }
+.escolher-avatar { display: flex; gap: var(--e2); overflow-x: auto; padding-bottom: 4px; }
+.escolher-avatar button { width: 64px; height: 64px; border-radius: 99px; overflow: hidden; padding: 0; flex: 0 0 auto; outline: 3px solid transparent; outline-offset: 2px; }
+.escolher-avatar button.ativa { outline-color: var(--acento); }
+.escolher-avatar img { width: 100%; height: 100%; object-fit: cover; }
+input.campo { width: 100%; }
+.editor-perfil { display: flex; flex-direction: column; gap: var(--e2); }

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.8 |
+| **Versão do documento** | 1.9 |
 | **Data** | 16/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -21,6 +21,7 @@
 | 1.6 | 16/11/2026 | Claude Code | E-01/S06: instalador do Windows (NSIS, `npm run instalador` → `release/Estudio-Setup-1.0.0.exe`, 84 MB, atalho na área de trabalho e no Iniciar, escolhe a pasta), node-pty fora do asar, fontes e xterm empacotados pelo esbuild; User-Agent sem acento e protocolo repassando só o Range (o nome "Estúdio" quebrava as requisições no app empacotado). Validação final: `npm run typecheck` e `npm run build` sem erro; app empacotado (`release/win-unpacked`) aberto com print automático: galeria, terminal com o Claude Code e busca no Pixabay funcionando. E-01 concluída. Pendente do Daniel: instalar o `.exe`, CT-03/CT-05/CT-06 na mão e P-01 (conta na Meta) para CT-81 a CT-84. SQL: nenhum. |
 | 1.7 | 16/11/2026 | Claude Code | E-02/S07: vídeo vira miniatura (quadro em 1 s tirado com o ffmpeg, em cache) e o vídeo só carrega no hover ou ao abrir; editor de post desenhado uma vez só (cada clique muda só o pedaço que mudou) e com status "Já publiquei"; animações (entrada em cascata, imagem surgindo ao carregar com brilho de espera, modal e visualizador entrando e saindo, lâmina deslizando do lado certo, barra no item ativo do menu, botão afundando no clique; respeita "reduzir movimento" do Windows). S08 (abas de conta) tirada a pedido do Daniel: ele troca no próprio terminal (Ctrl+C e `claude-pessoal`). Testado: `npm run typecheck` e `npm run build` sem erro; "Novo post" abre em 49 ms com 35 itens e trocar o conteúdo leva 6 ms (antes travava); prints da galeria de reels e do editor. SQL: nenhum. |
 | 1.8 | 16/11/2026 | Claude Code | E-02/S09: galeria estilo celular, com Fotos (tudo por dia: Hoje, Ontem, data; filtros Tudo, Criações, Suas fotos, Vídeos) e Álbuns (um por projeto e um por pasta de material, capa em mosaico, abrir e voltar); Adicionar fotos (escolher ou arrastar com a galeria aberta) copia para `fotos minhas/` e converte HEIC para JPG com o pillow-heif, sem apagar o original; botão para converter os HEIC que já estavam lá; Biblioteca virou Banco de imagens (só o Pixabay; as pastas foram para os Álbuns). Testado: `npm run typecheck` e `npm run build` sem erro; os 4 HEIC do Daniel convertidos pelo app (IMG_2331, 2843, 2865, 2894) e aparecendo em Hoje; prints de Fotos e Álbuns. SQL: nenhum. |
+| 1.9 | 16/11/2026 | Claude Code | E-02/S10: tela Perfil com a cara do Instagram nas cores do estúdio (@, avatar com anel na cor de acento, posts/seguidores/seguindo, nome, bio, link, Editar e Compartilhar perfil, destaques Novo, Já postei, Agenda e Galeria, abas Posts, Reels e Planejados, grade 3:4 do mais novo pro mais antigo com relógio nos que ainda não foram ao ar); dados em `agenda/perfil.json` começando pelo print do Daniel; editar perfil com foto escolhida entre as dele e bio com limite de 150; seguidores vêm da Meta quando a conta estiver conectada. Os 2 reels que já estavam no ar foram registrados como publicados (horário estimado: noite de 15/11). E-02 concluída e instalador gerado de novo. Testado: `npm run typecheck` e `npm run build` sem erro; prints do Perfil e do Editar perfil. SQL: nenhum. |
 
 ---
 
@@ -100,6 +101,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Instalador `.exe` do Windows (RNF-03).
 - Miniatura de vídeo, editor sem travar e animações (RF-100 a RF-103).
 - Galeria estilo celular com Fotos por dia, Álbuns e Adicionar fotos (RF-120 a RF-124).
+- Perfil com a cara do Instagram para montar o portfólio (RF-130 a RF-133).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -125,24 +127,11 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-02/S10 (perfil com a cara do Instagram).
+**Em andamento:** nada em andamento (E-02 concluída em 16/11/2026).
 
 Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16/11/2026; decisões D-01 a D-07 em 6.1. Fica com o Daniel a P-01: configurar a conta na Meta para a publicação real (ver 2.5).
 
-#### E-02 — Estúdio mais fluido, duas contas, galeria de verdade e perfil (aprovada em 16/11/2026)
-
-Pedido do Daniel depois de instalar: animações melhores, as duas contas do Claude (`claude` e `claude-pessoal`), o "Novo post" sem travar, a galeria organizada como a do celular (por data e em álbuns, com lugar para adicionar as fotos dele) e uma tela com a cara do perfil do Instagram, nas cores do estúdio, para montar o portfólio.
-
-| ID | Decisão / Pendência | Bloqueia |
-|---|---|---|
-| D-08 | Vídeo vira miniatura (um quadro tirado com o ffmpeg, em cache); o vídeo só carrega ao passar o mouse ou abrir. É o que fazia o "Novo post" travar (todos os reels decodificando juntos). | — |
-| D-09 | Sem abas de conta: o Daniel troca no próprio terminal (Ctrl+C e `claude-pessoal`, a função do perfil do PowerShell, que o terminal do app carrega). S08 tirada do plano em 16/11/2026. | — |
-| D-10 | Galeria em duas vistas, Fotos (tudo por data) e Álbuns (projetos e pastas de material); "Adicionar fotos" copia para `fotos minhas/` e converte HEIC para JPG. O banco do Pixabay continua num item próprio do menu. | — |
-| D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. | — |
-
-| Sprint | Entrega | Depende de | Testes | Status |
-|---|---|---|---|---|
-| S10 | Perfil com a cara do Instagram e registro de post já publicado | S09 | CT-130 a CT-133 | pendente |
+A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 16/11/2026; decisões D-08 a D-11 em 6.1.
 
 #### Ideias soltas (ainda sem conversa)
 
@@ -198,6 +187,10 @@ Pedido do Daniel depois de instalar: animações melhores, as duas contas do Cla
 | RF-122 | Adicionar fotos pelo botão (escolher arquivos) ou arrastando com a galeria aberta; copia para `fotos minhas/` | Alta | `src/main/importar.ts:44`, `src/main/main.ts:129`, `src/renderer/app.ts:186` | Implementado |
 | RF-123 | HEIC (iPhone) vira JPG ao adicionar; botão converte os HEIC já existentes que ainda não têm JPG | Alta | `src/main/importar.ts:36`, `src/main/importar.ts:65` | Implementado |
 | RF-124 | Banco de imagens no menu: só a busca no Pixabay | Média | `src/renderer/telas/biblioteca.ts:11` | Implementado |
+| RF-130 | Perfil: cabeçalho do Instagram (avatar, números, nome, bio, link, botões, destaques) nas cores do estúdio | Alta | `src/renderer/telas/perfil.ts:24` | Implementado |
+| RF-131 | Grade do perfil com os posts da agenda (publicados e agendados), 3:4, do mais novo pro mais antigo; abas Posts, Reels e Planejados (com rascunhos opcionais) | Alta | `src/renderer/telas/perfil.ts:27` | Implementado |
+| RF-132 | Editar perfil: foto entre as do Daniel, nome, usuário, bio (até 150), link, seguidores e seguindo, gravados em `agenda/perfil.json` | Média | `src/renderer/telas/perfil.ts:101`, `src/main/perfil.ts:30` | Implementado |
+| RF-133 | Registrar post já publicado (destaque Já postei) e clicar num post da grade para editar | Média | `src/renderer/telas/perfil.ts:90` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -259,6 +252,7 @@ Pedido do Daniel depois de instalar: animações melhores, as duas contas do Cla
 | RN-13 | Com "reduzir movimento" ligado no Windows, as animações ficam instantâneas (`src/renderer/estilo/app.css`) | RF-102 |
 | RN-14 | Adicionar fotos nunca apaga nem move a origem; HEIC original fica junto do JPG; nome repetido ganha sufixo (`src/main/importar.ts:44`) | RF-122, RF-123 |
 | RN-15 | Soltar arquivo com a galeria aberta guarda nas suas fotos; em qualquer outra tela manda pro Claude (`src/renderer/app.ts:171`) | RF-122, RF-03 |
+| RN-16 | Perfil só grava usuário válido do Instagram (letras, números, ponto e _ até 30), bio até 150 e foto de dentro do Social-Midia (`src/main/perfil.ts:30`) | RF-132 |
 
 ---
 
@@ -278,6 +272,10 @@ Decisões (E-01, aprovadas pelo Daniel em 15/11/2026):
 | D-05 | O app lê as pastas do Social-Midia; criar e mudar conteúdo é com o Claude Code (exceções em RN-01). |
 | D-06 | Agenda local em `Social-Midia/agenda/agenda.json`; publica só com o app aberto; dá para levar para a nuvem depois sem mudar o formato. |
 | D-07 | Publicação na Meta escrita do zero, sem depender do código do GV5 Insight. |
+| D-08 | Vídeo vira miniatura (um quadro tirado com o ffmpeg, em cache); o vídeo só carrega ao passar o mouse ou abrir. É o que fazia o "Novo post" travar (todos os reels decodificando juntos). |
+| D-09 | Sem abas de conta: o Daniel troca no próprio terminal (Ctrl+C e `claude-pessoal`, a função do perfil do PowerShell, que o terminal do app carrega). S08 tirada do plano em 16/11/2026. |
+| D-10 | Galeria em duas vistas, Fotos (tudo por data) e Álbuns (projetos e pastas de material); "Adicionar fotos" copia para `fotos minhas/` e converte HEIC para JPG. O banco do Pixabay continua num item próprio do menu. |
+| D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. |
 
 ### 6.2 Diagrama de arquitetura (Macro)
 
@@ -306,10 +304,10 @@ flowchart TD
 /release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC)
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
-    /telas          galeria.ts, presets.ts, biblioteca.ts, agenda.ts, publicar.ts
+    /telas          galeria.ts, presets.ts, biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -364,6 +362,10 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-122 | RF-122 | Adicionar fotos | Adicionar fotos > escolher 2 fotos | Aparecem em Suas fotos, Hoje |
 | CT-123 | RF-123 | HEIC | Adicionar um .HEIC | JPG criado ao lado e mostrado |
 | CT-124 | RN-15 | Arrastar na galeria | Galeria aberta, arrastar uma foto | Vai pras suas fotos, não pro Claude |
+| CT-130 | RF-130, RF-131 | Ver o perfil | Menu Perfil | Cabeçalho e grade com os 2 reels publicados |
+| CT-131 | RF-131 | Planejados | Agendar um post e abrir a aba Planejados | Post com o relógio e a data |
+| CT-132 | RF-132, RN-16 | Editar perfil | Editar, trocar a foto, bio com 151 caracteres | Avisa o limite; com 150 salva |
+| CT-133 | RF-133 | Já postei | Destaque Já postei, escolher o reel, salvar | Entra na grade como publicado |
 
 ---
 
@@ -430,6 +432,11 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-124 | Banco de imagens | CT-42 | `src/renderer/telas/biblioteca.ts:11` | Implementado |
 | RN-14 | Adicionar sem apagar | CT-122 | `src/main/importar.ts:44` | Implementado |
 | RN-15 | Soltar na galeria | CT-124 | `src/renderer/app.ts:171` | Implementado |
+| RF-130 | Perfil | CT-130 | `src/renderer/telas/perfil.ts:24` | Implementado |
+| RF-131 | Grade do perfil | CT-130, CT-131 | `src/renderer/telas/perfil.ts:27` | Implementado |
+| RF-132 | Editar perfil | CT-132 | `src/renderer/telas/perfil.ts:101` | Implementado |
+| RF-133 | Já postei | CT-133 | `src/renderer/telas/perfil.ts:90` | Implementado |
+| RN-16 | Validação do perfil | CT-132 | `src/main/perfil.ts:30` | Implementado |
 
 ---
 

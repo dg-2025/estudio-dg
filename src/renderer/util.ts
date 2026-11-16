@@ -33,6 +33,7 @@ export const ICONES: Record<string, string> = {
   ok: '<path d="M5 12.5l4.5 4.5L19 7.5" />',
   voz: '<rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" />',
   video: '<rect x="3" y="6" width="13" height="12" rx="2" /><path d="M16 10l5-3v10l-5-3" />',
+  perfil: '<circle cx="12" cy="8.5" r="3.8" /><path d="M4.5 20c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4" />',
 };
 export const ico = (n: string, tam = 18, extra = "") => `<svg class="ico ${extra}" viewBox="0 0 24 24" style="width:${tam}px;height:${tam}px">${ICONES[n] ?? ""}</svg>`;
 

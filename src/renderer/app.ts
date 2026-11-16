@@ -2,6 +2,7 @@
 import "./estilo/app.css";
 import { abrirEditor, telaAgenda } from "./telas/agenda";
 import { telaBiblioteca } from "./telas/biblioteca";
+import { telaPerfil } from "./telas/perfil";
 import { telaPublicar } from "./telas/publicar";
 import { acoesGaleria, mostrarResultado, telaGaleria } from "./telas/galeria";
 import { telaPresets } from "./telas/presets";
@@ -14,6 +15,7 @@ const TELAS: Tela[] = [
   { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Tudo por dia ou em álbuns, como a galeria do celular. Adicione as suas fotos aqui.", render: telaGaleria },
   { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
   { id: "biblioteca", nome: "Banco de imagens", icone: "busca", grupo: "Conteúdo", desc: "Fotos e vídeos livres do Pixabay, direto pros álbuns da galeria.", render: telaBiblioteca },
+  { id: "perfil", nome: "Perfil", icone: "perfil", grupo: "Redes", desc: "O seu Instagram nas cores do estúdio: veja a grade do portfólio antes de postar.", render: telaPerfil },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
   { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", desc: "Postagem automática no Instagram pela API oficial da Meta.", render: telaPublicar },
 ];
@@ -76,7 +78,7 @@ window.estudio.galeria.aoMudar(() => {
 
 // agenda ao vivo (o Claude escreveu no agenda.json) e "Agendar" no visualizador da galeria
 window.estudio.agenda.aoMudar(() => {
-  if (telaAtual === "agenda" || telaAtual === "publicar") ir(telaAtual);
+  if (telaAtual === "agenda" || telaAtual === "publicar" || telaAtual === "perfil") ir(telaAtual);
 });
 window.estudio.aoAviso(avisar);
 acoesGaleria.push({

@@ -13,6 +13,7 @@ import { listarGaleria, vigiarProjetos } from "./galeria";
 import { baixar, buscar, type Resultado, temChave } from "./pixabay";
 import { statusServicos } from "./servicos";
 import { conta, iniciarRodada, publicar } from "./meta";
+import { lerPerfil, type Perfil, salvarPerfil } from "./perfil";
 import { listarPresets } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
@@ -142,6 +143,10 @@ ipcMain.handle("servicos:status", () => statusServicos());
 ipcMain.handle("agenda:ler", () => lerAgenda());
 ipcMain.handle("agenda:salvar", (_e, p: Post) => salvarPost(p));
 ipcMain.handle("agenda:remover", (_e, id: string) => removerPost(String(id)));
+
+// ---- perfil (RF-130 a RF-133)
+ipcMain.handle("perfil:ler", () => lerPerfil());
+ipcMain.handle("perfil:salvar", (_e, p: Partial<Perfil>) => salvarPerfil(p));
 
 // ---- publicação na Meta (RF-80 a RF-85)
 ipcMain.handle("meta:conta", () => conta());

@@ -5,10 +5,11 @@ import type { Item, Projeto } from "../main/galeria";
 import type { Secao } from "../main/biblioteca";
 import type { ResultadoImportar } from "../main/importar";
 import type { Resultado } from "../main/pixabay";
+import type { Perfil } from "../main/perfil";
 import type { Preset } from "../main/presets";
 import type { Status } from "../main/servicos";
 
-export type { Agenda, Item, Post, Preset, Projeto, Resultado, Secao, Status };
+export type { Agenda, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
 
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
 
@@ -63,6 +64,10 @@ const api = {
       ipcRenderer.on("agenda:mudou", h);
       return () => ipcRenderer.removeListener("agenda:mudou", h);
     },
+  },
+  perfil: {
+    ler: () => ipcRenderer.invoke("perfil:ler") as Promise<Perfil>,
+    salvar: (p: Partial<Perfil>) => ipcRenderer.invoke("perfil:salvar", p) as Promise<{ ok: true; perfil: Perfil } | { ok: false; erros: string[] }>,
   },
   meta: {
     conta: () => ipcRenderer.invoke("meta:conta") as Promise<{ ok: true; usuario: string; foto?: string; seguidores?: number } | { ok: false; erro: string; faltando: string[] }>,
