@@ -14,7 +14,7 @@ import { baixar, buscar, type Resultado, temChave } from "./pixabay";
 import { statusServicos } from "./servicos";
 import { conta, iniciarRodada, publicar } from "./meta";
 import { lerPerfil, type Perfil, salvarPerfil } from "./perfil";
-import { listarPresets } from "./presets";
+import { listarEfeitos, listarPresets } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
 let janela: BrowserWindow | null = null;
@@ -115,9 +115,10 @@ ipcMain.on("terminal:redimensionar", (_e, c: number, l: number) => sessao?.redim
 ipcMain.handle("anexo:bytes", (_e, bytes: Uint8Array, tipo: string) => salvarBytes(lerConfig().pastaSocialMidia, bytes, tipo));
 ipcMain.handle("anexo:arquivo", (_e, origem: string) => anexarArquivo(lerConfig().pastaSocialMidia, origem));
 
-// ---- galeria e presets (RF-20 a RF-27)
+// ---- galeria, presets e efeitos (RF-20 a RF-29)
 ipcMain.handle("galeria:listar", () => listarGaleria());
 ipcMain.handle("presets:listar", () => listarPresets(listarGaleria()));
+ipcMain.handle("efeitos:listar", () => listarEfeitos());
 ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
   const abs = resolverDentro(rel);
   if (abs) shell.showItemInFolder(abs);

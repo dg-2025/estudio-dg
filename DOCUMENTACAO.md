@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.9 |
-| **Data** | 16/11/2026 |
+| **Versão do documento** | 1.10 |
+| **Data** | 20/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
 | **Aprovado por** | Daniel ("pode começar", 15/11/2026) |
@@ -22,6 +22,7 @@
 | 1.7 | 16/11/2026 | Claude Code | E-02/S07: vídeo vira miniatura (quadro em 1 s tirado com o ffmpeg, em cache) e o vídeo só carrega no hover ou ao abrir; editor de post desenhado uma vez só (cada clique muda só o pedaço que mudou) e com status "Já publiquei"; animações (entrada em cascata, imagem surgindo ao carregar com brilho de espera, modal e visualizador entrando e saindo, lâmina deslizando do lado certo, barra no item ativo do menu, botão afundando no clique; respeita "reduzir movimento" do Windows). S08 (abas de conta) tirada a pedido do Daniel: ele troca no próprio terminal (Ctrl+C e `claude-pessoal`). Testado: `npm run typecheck` e `npm run build` sem erro; "Novo post" abre em 49 ms com 35 itens e trocar o conteúdo leva 6 ms (antes travava); prints da galeria de reels e do editor. SQL: nenhum. |
 | 1.8 | 16/11/2026 | Claude Code | E-02/S09: galeria estilo celular, com Fotos (tudo por dia: Hoje, Ontem, data; filtros Tudo, Criações, Suas fotos, Vídeos) e Álbuns (um por projeto e um por pasta de material, capa em mosaico, abrir e voltar); Adicionar fotos (escolher ou arrastar com a galeria aberta) copia para `fotos minhas/` e converte HEIC para JPG com o pillow-heif, sem apagar o original; botão para converter os HEIC que já estavam lá; Biblioteca virou Banco de imagens (só o Pixabay; as pastas foram para os Álbuns). Testado: `npm run typecheck` e `npm run build` sem erro; os 4 HEIC do Daniel convertidos pelo app (IMG_2331, 2843, 2865, 2894) e aparecendo em Hoje; prints de Fotos e Álbuns. SQL: nenhum. |
 | 1.9 | 16/11/2026 | Claude Code | E-02/S10: tela Perfil com a cara do Instagram nas cores do estúdio (@, avatar com anel na cor de acento, posts/seguidores/seguindo, nome, bio, link, Editar e Compartilhar perfil, destaques Novo, Já postei, Agenda e Galeria, abas Posts, Reels e Planejados, grade 3:4 do mais novo pro mais antigo com relógio nos que ainda não foram ao ar); dados em `agenda/perfil.json` começando pelo print do Daniel; editar perfil com foto escolhida entre as dele e bio com limite de 150; seguidores vêm da Meta quando a conta estiver conectada. Os 2 reels que já estavam no ar foram registrados como publicados (horário estimado: noite de 15/11). E-02 concluída e instalador gerado de novo. Testado: `npm run typecheck` e `npm run build` sem erro; prints do Perfil e do Editar perfil. SQL: nenhum. |
+| 1.10 | 20/11/2026 | Claude Code | E-03/S11: menu Presets vira **Templates**, com as abas Vídeo (os 26 efeitos do motor de reels tocando em loop no hover, em "Sobre o vídeo" e "Com a pessoa recortada"; clicar abre grande com **Usar este**, que começa "/efeitos <nome> " no terminal; **Atualizar amostras** pede ao Claude o script) e Foto (os modelos de post de antes). Loops gerados pelo `amostras-efeitos.py` do Social-Midia (E-07 de lá); D-12 registrada. Testado: `npm run typecheck` e `npm run build` sem erro; CT-26 conferido com print automático (grade, card tocando no hover, visualizador do holofote). SQL: nenhum. |
 
 ---
 
@@ -50,7 +51,7 @@ Como ler os IDs:
 | Faixa | Domínio |
 |---|---|
 | RF-01 a RF-19 | Janela e terminal (S01) |
-| RF-20 a RF-39 | Galeria e presets (S02) |
+| RF-20 a RF-39 | Galeria e templates (S02, S11) |
 | RF-40 a RF-59 | Biblioteca, banco de imagens e Voicebox (S03) |
 | RF-60 a RF-79 | Agenda (S04) |
 | RF-80 a RF-99 | Publicação na Meta (S05) |
@@ -61,7 +62,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 | Parte | Quem usa | O que faz |
 |---|---|---|
 | Terminal | Daniel | Conversa com o Claude Code na pasta do Social-Midia, com imagem arrastada ou colada |
-| Galeria / Presets / Biblioteca | Daniel | Ver o conteúdo sem navegar em pasta |
+| Galeria / Templates / Biblioteca | Daniel | Ver o conteúdo sem navegar em pasta |
 | Agenda / Publicação | Daniel e Claude Code | Programar e publicar os posts do perfil |
 
 #### Dor que resolve
@@ -93,7 +94,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Terminal com o Claude Code na pasta do Social-Midia, com imagem colada ou arrastada (RF-02 a RF-05).
 - Pasta do Social-Midia configurável (RF-06).
 - Galeria do que já foi feito e visualizador em tela cheia (RF-20 a RF-24).
-- Vitrine dos presets do motor de posts (RF-25 a RF-27).
+- Templates: os efeitos de vídeo do motor de reels tocando em loop e os modelos de foto do motor de posts (RF-25 a RF-29).
 - Biblioteca de material e banco do Pixabay dentro do app (RF-40 a RF-43).
 - Status do Voicebox (RF-44).
 - Agenda de postagens com calendário e editor (RF-60 a RF-65).
@@ -127,9 +128,18 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada em andamento (E-02 concluída em 16/11/2026).
+**Em andamento:** nada em andamento (E-03/S11 concluída em 20/11/2026).
 
-Nenhuma no momento. A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16/11/2026; decisões D-01 a D-07 em 6.1. Fica com o Daniel a P-01: configurar a conta na Meta para a publicação real (ver 2.5).
+Última: E-03 — aba Templates (pedido do Daniel em 20/11/2026: "imagina o Canva… aba de template… template de vídeo, template de foto… eu só queria ver o efeito"; caminho deixado com o Claude: "faz do jeito que você achar melhor").
+
+#### E-03 — Templates: ver cada efeito tocando
+
+Inspirada no animaqui (vitrine em que cada peça toca ao vivo). O app continua sem React: quem desenha é o Remotion do Social-Midia, que gera um loop curto por efeito (E-07 do Social-Midia); o app só mostra os MP4, como já faz com os reels (D-12).
+
+- [x] **S11 — Aba Templates (concluída 20/11/2026):** o menu Presets vira **Templates**, com as abas **Vídeo** (os efeitos de `reels-vlog/src/presets/registro.ts`, cada card tocando o loop de `biblioteca/presets-demo/efeitos/<nome>.mp4` no hover, separados em "Sobre o vídeo" e "Com a pessoa recortada") e **Foto** (os modelos de post de hoje, sem mudança). Clicar abre o loop grande no visualizador, com **Usar este** (começa "/efeitos <nome> " no terminal). Efeito sem loop mostra "sem amostra", e o botão **Atualizar amostras** pede ao Claude no terminal para rodar o script da E-07. Pronto quando: `npm run typecheck`, `npm run build` e os efeitos tocando no app.
+- Depois, se o Daniel quiser: palco ao vivo com ajustes (texto, cor, velocidade) usando o player do Remotion servido pelo `reels-vlog` em `localhost` (ver Ideias soltas).
+
+A E-01 (Estúdio no desktop, S01 a S06) foi concluída em 16/11/2026; decisões D-01 a D-07 em 6.1. Fica com o Daniel a P-01: configurar a conta na Meta para a publicação real (ver 2.5).
 
 A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 16/11/2026; decisões D-08 a D-11 em 6.1.
 
@@ -138,6 +148,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | Ideia | Informado por | Data |
 |---|---|---|
 | Clicar num post da galeria e mandar para o Claude ("muda a cor desse") | Claude Code, aceito pelo Daniel | 15/11/2026 |
+| Palco ao vivo nos Templates: o `reels-vlog` serve uma página com o `<Player>` do Remotion em `localhost`, o app mostra num iframe e manda os ajustes por mensagem; painel montado pelo schema zod de cada efeito | Claude Code | 20/11/2026 |
 
 ---
 
@@ -147,7 +158,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 
 | ID | Descrição | Prioridade | Origem | Status |
 |---|---|---|---|---|
-| RF-01 | Janela principal com menu lateral (Início, Galeria, Presets, Biblioteca, Agenda, Publicação) e área de conteúdo | Alta | `src/renderer/app.ts:74` | Implementado |
+| RF-01 | Janela principal com menu lateral (Início, Galeria, Templates, Banco de imagens, Perfil, Agenda, Publicação) e área de conteúdo | Alta | `src/renderer/app.ts:74` | Implementado |
 | RF-02 | Painel de terminal que abre o Claude Code na pasta do Social-Midia | Alta | `src/main/terminal.ts:15`, `src/main/main.ts:67` | Implementado |
 | RF-03 | Imagem arrastada para a janela (ou escolhida no clipe) é salva e o caminho vai para o terminal | Alta | `src/renderer/app.ts:155`, `src/main/anexos.ts:36` | Implementado |
 | RF-04 | Imagem colada (Ctrl+V) no terminal é salva e o caminho vai para o terminal | Alta | `src/renderer/terminal.ts:59`, `src/main/anexos.ts:28` | Implementado |
@@ -158,9 +169,11 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RF-22 | Visualizador em tela cheia: carrossel lâmina por lâmina (setas, pontos, teclado), reel tocando, peça anterior/próxima | Alta | `src/renderer/visualizador.ts:16` | Implementado |
 | RF-23 | Mandar pro Claude: escreve no terminal o caminho da peça (pasta do carrossel ou arquivo), sem Enter; Mostrar na pasta | Alta | `src/renderer/util.ts:59`, `src/main/main.ts:100` | Implementado |
 | RF-24 | Galeria ao vivo: mudança em `projetos/` atualiza a tela aberta ou marca o menu | Média | `src/main/galeria.ts:81`, `src/renderer/app.ts:69` | Implementado |
-| RF-25 | Presets: modelos lidos do `registro.ts` do motor de posts, agrupados (camadas, capas, carrosséis) | Alta | `src/main/presets.ts:11` | Implementado |
+| RF-25 | Templates, aba Foto: modelos lidos do `registro.ts` do motor de posts, agrupados (camadas, capas, carrosséis) | Alta | `src/main/presets.ts:11` | Implementado |
 | RF-26 | Exemplos de cada preset: JSONs de `src/data/posts` cujo resultado está na galeria; sem isso, a imagem do catálogo antigo | Média | `src/main/presets.ts:49` | Implementado |
-| RF-27 | Pedir um novo: começa no terminal "faz um carrossel no preset X sobre " | Média | `src/renderer/telas/presets.ts:30` | Implementado |
+| RF-27 | Pedir um novo: começa no terminal "faz um carrossel no preset X sobre " | Média | `src/renderer/telas/templates.ts:108` | Implementado |
+| RF-28 | Templates, aba Vídeo: efeitos lidos de `reels-vlog/src/presets/registro.ts`, separados em "Sobre o vídeo" e "Com a pessoa recortada", cada card com o loop de `biblioteca/presets-demo/efeitos/<nome>.mp4` tocando no hover; sem loop, "sem amostra" | Alta | `src/main/presets.ts:71` | Implementado |
+| RF-29 | Efeito: clicar abre o loop grande no visualizador (setas passam pelos outros) com **Usar este** (começa "/efeitos <nome> " no terminal); **Atualizar amostras** pede ao Claude para rodar `scripts/amostras-efeitos.py` | Média | `src/renderer/telas/templates.ts:23` | Implementado |
 | RF-40 | Biblioteca: seções Suas fotos, Fotos dos posts, Recortes, Vídeos do banco, Referências premium e Referências, lidas das pastas do Social-Midia | Alta | `src/main/biblioteca.ts:49` | Implementado |
 | RF-41 | Grade por seção com miniaturas (recortes em fundo xadrez), vídeo toca ao passar o mouse, visualizador com Mandar pro Claude | Média | `src/renderer/telas/biblioteca.ts:12` | Implementado |
 | RF-42 | Busca no Pixabay (fotos ou vídeos, em português), marcando as já usadas | Alta | `src/main/pixabay.ts:57`, `src/renderer/telas/biblioteca.ts:60` | Implementado |
@@ -276,6 +289,7 @@ Decisões (E-01, aprovadas pelo Daniel em 15/11/2026):
 | D-09 | Sem abas de conta: o Daniel troca no próprio terminal (Ctrl+C e `claude-pessoal`, a função do perfil do PowerShell, que o terminal do app carrega). S08 tirada do plano em 16/11/2026. |
 | D-10 | Galeria em duas vistas, Fotos (tudo por data) e Álbuns (projetos e pastas de material); "Adicionar fotos" copia para `fotos minhas/` e converte HEIC para JPG. O banco do Pixabay continua num item próprio do menu. |
 | D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. |
+| D-12 | Templates sem React no app: o Remotion do Social-Midia gera um loop MP4 curto por efeito (`amostras-efeitos.py`, E-07 de lá) e o app só mostra os arquivos, como faz com os reels. Palco ao vivo com ajustes fica para depois (Ideias soltas). |
 
 ### 6.2 Diagrama de arquitetura (Macro)
 
@@ -304,10 +318,10 @@ flowchart TD
 /release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts, biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts
+  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
-    /telas          galeria.ts, presets.ts, biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
+    /telas          galeria.ts, templates.ts, biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -336,7 +350,8 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-22 | RF-22 | Ver carrossel | Clicar num carrossel e na seta | Lâmina 2 de N, pontos e setas |
 | CT-23 | RF-23 | Mandar pro Claude | No visualizador, Mandar pro Claude | Caminho da pasta no prompt do terminal |
 | CT-24 | RF-24 | Galeria ao vivo | Renderizar algo novo com o Claude | A galeria se atualiza sozinha |
-| CT-25 | RF-25, RF-26, RF-27 | Presets | Menu Presets, clicar num modelo, Pedir um novo | Exemplos no visualizador e o pedido começado no terminal |
+| CT-25 | RF-25, RF-26, RF-27 | Templates, Foto | Menu Templates, aba Foto, clicar num modelo, Pedir um novo | Exemplos no visualizador e o pedido começado no terminal |
+| CT-26 | RF-28, RF-29 | Templates, Vídeo | Menu Templates, aba Vídeo, passar o mouse num card, clicar, Usar este | Card toca o loop; visualizador com o efeito e "/efeitos <nome> " começado no terminal |
 | CT-40 | RF-40, RF-41 | Ver recortes | Biblioteca > Recortes | Recortes em fundo xadrez |
 | CT-42 | RF-42 | Buscar no banco | Biblioteca > Banco Pixabay, "barbearia" | Resultados com as já usadas marcadas |
 | CT-43 | RF-43 | Baixar | Abrir um resultado e Baixar pra biblioteca | Arquivo em `public/posts/fotos`, linha no `FONTES.md`, id no `banco-usadas.json` |
@@ -389,9 +404,11 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-22 | Visualizador | CT-22 | `src/renderer/visualizador.ts:16` | Implementado |
 | RF-23 | Mandar pro Claude | CT-23 | `src/renderer/util.ts:59` | Implementado |
 | RF-24 | Galeria ao vivo | CT-24 | `src/main/galeria.ts:81` | Implementado |
-| RF-25 | Presets | CT-25 | `src/main/presets.ts:11` | Implementado |
+| RF-25 | Templates, Foto | CT-25 | `src/main/presets.ts:11` | Implementado |
 | RF-26 | Exemplos | CT-25 | `src/main/presets.ts:49` | Implementado |
-| RF-27 | Pedir um novo | CT-25 | `src/renderer/telas/presets.ts:30` | Implementado |
+| RF-27 | Pedir um novo | CT-25 | `src/renderer/telas/templates.ts:108` | Implementado |
+| RF-28 | Templates, Vídeo | CT-26 | `src/main/presets.ts:71` | Implementado |
+| RF-29 | Usar este e Atualizar amostras | CT-26 | `src/renderer/telas/templates.ts:23` | Implementado |
 | RN-04 | Protocolo restrito | CT-20 | `src/main/arquivos.ts:16` | Implementado |
 | RN-05 | Faixa fora da galeria | CT-20 | `src/main/galeria.ts:47` | Implementado |
 | RF-40 | Biblioteca | CT-40 | `src/main/biblioteca.ts:49` | Implementado |

@@ -61,3 +61,25 @@ export function listarPresets(projetos: Projeto[]): Preset[] {
   }
   return presets;
 }
+
+// Efeitos de vídeo (E-03/S11): os presets do motor de reels (reels-vlog/src/presets/registro.ts, CATALOGO),
+// cada um com o loop curto gerado por reels-vlog/scripts/amostras-efeitos.py (E-07 do Social-Midia).
+export type Efeito = { nome: string; desc: string; recorte: boolean; amostra: string | null };
+
+export const PASTA_AMOSTRAS = "biblioteca/presets-demo/efeitos";
+
+export function listarEfeitos(): Efeito[] {
+  const raiz = lerConfig().pastaSocialMidia;
+  let reg = "";
+  try {
+    reg = fs.readFileSync(path.join(raiz, "reels-vlog", "src", "presets", "registro.ts"), "utf-8");
+  } catch {
+    return [];
+  }
+  const efeitos: Efeito[] = [];
+  for (const m of reg.matchAll(/^\s*"?([\w-]+)"?:\s*\{\s*c:\s*\w+,([^\n]*?)desc:\s*"([^"]+)"/gm)) {
+    const rel = `${PASTA_AMOSTRAS}/${m[1]}.mp4`;
+    efeitos.push({ nome: m[1], desc: m[3], recorte: /recorte:\s*true/.test(m[2]), amostra: fs.existsSync(path.join(raiz, rel)) ? rel : null });
+  }
+  return efeitos;
+}

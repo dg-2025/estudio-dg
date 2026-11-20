@@ -140,7 +140,9 @@ kbd { font-family: var(--mono); font-size: 12px; background: var(--painel-3); bo
 .preset-img { position: relative; aspect-ratio: 3 / 4; background: var(--painel-2); overflow: hidden; }
 .preset-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .preset-img img.faixa { object-fit: contain; }
-.sem-exemplo { height: 100%; display: grid; place-items: center; color: var(--texto-3); }
+.preset-img.vertical { aspect-ratio: 9 / 16; }
+.presets.verticais { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.sem-exemplo { height: 100%; display: grid; place-content: center; justify-items: center; gap: 6px; color: var(--texto-3); font-size: 12px; }
 .preset-info { padding: var(--e4); display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .preset-info h3 { margin: 0; font-family: var(--serifa); font-weight: 600; font-size: 18px; }
 .preset-info p { margin: 0; color: var(--texto-2); font-size: 13px; line-height: 1.45; }

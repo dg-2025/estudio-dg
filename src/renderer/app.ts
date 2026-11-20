@@ -5,7 +5,7 @@ import { telaBiblioteca } from "./telas/biblioteca";
 import { telaPerfil } from "./telas/perfil";
 import { telaPublicar } from "./telas/publicar";
 import { acoesGaleria, mostrarResultado, telaGaleria } from "./telas/galeria";
-import { telaPresets } from "./telas/presets";
+import { telaTemplates } from "./telas/templates";
 import { montarTerminal } from "./terminal";
 import { $, avisar, claude, ico } from "./util";
 
@@ -13,7 +13,7 @@ type Tela = { id: string; nome: string; icone: string; grupo: "" | "Conteúdo" |
 const TELAS: Tela[] = [
   { id: "inicio", nome: "Início", icone: "inicio", grupo: "", desc: "", render: (el) => telaInicio(el) },
   { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Tudo por dia ou em álbuns, como a galeria do celular. Adicione as suas fotos aqui.", render: telaGaleria },
-  { id: "presets", nome: "Presets", icone: "presets", grupo: "Conteúdo", desc: "A vitrine dos modelos: camadas, escuro, celulares, arco e as capas.", render: telaPresets },
+  { id: "templates", nome: "Templates", icone: "presets", grupo: "Conteúdo", desc: "Os efeitos de vídeo tocando e os modelos de foto, prontos pra usar.", render: telaTemplates },
   { id: "biblioteca", nome: "Banco de imagens", icone: "busca", grupo: "Conteúdo", desc: "Fotos e vídeos livres do Pixabay, direto pros álbuns da galeria.", render: telaBiblioteca },
   { id: "perfil", nome: "Perfil", icone: "perfil", grupo: "Redes", desc: "O seu Instagram nas cores do estúdio: veja a grade do portfólio antes de postar.", render: telaPerfil },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
@@ -72,7 +72,7 @@ $("nav").querySelectorAll<HTMLElement>(".nav-item").forEach((b) => b.addEventLis
 
 // galeria ao vivo: o Claude renderizou algo → atualiza a tela aberta ou marca o menu
 window.estudio.galeria.aoMudar(() => {
-  if (telaAtual === "galeria" || telaAtual === "presets") ir(telaAtual);
+  if (telaAtual === "galeria" || telaAtual === "templates") ir(telaAtual);
   else document.querySelector('.nav-item[data-id="galeria"]')?.classList.add("novidade");
 });
 
