@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.11 |
+| **Versão do documento** | 1.12 |
 | **Data** | 20/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -24,6 +24,7 @@
 | 1.9 | 16/11/2026 | Claude Code | E-02/S10: tela Perfil com a cara do Instagram nas cores do estúdio (@, avatar com anel na cor de acento, posts/seguidores/seguindo, nome, bio, link, Editar e Compartilhar perfil, destaques Novo, Já postei, Agenda e Galeria, abas Posts, Reels e Planejados, grade 3:4 do mais novo pro mais antigo com relógio nos que ainda não foram ao ar); dados em `agenda/perfil.json` começando pelo print do Daniel; editar perfil com foto escolhida entre as dele e bio com limite de 150; seguidores vêm da Meta quando a conta estiver conectada. Os 2 reels que já estavam no ar foram registrados como publicados (horário estimado: noite de 15/11). E-02 concluída e instalador gerado de novo. Testado: `npm run typecheck` e `npm run build` sem erro; prints do Perfil e do Editar perfil. SQL: nenhum. |
 | 1.10 | 20/11/2026 | Claude Code | E-03/S11: menu Presets vira **Templates**, com as abas Vídeo (os 26 efeitos do motor de reels tocando em loop no hover, em "Sobre o vídeo" e "Com a pessoa recortada"; clicar abre grande com **Usar este**, que começa "/efeitos <nome> " no terminal; **Atualizar amostras** pede ao Claude o script) e Foto (os modelos de post de antes). Loops gerados pelo `amostras-efeitos.py` do Social-Midia (E-07 de lá); D-12 registrada. Testado: `npm run typecheck` e `npm run build` sem erro; CT-26 conferido com print automático (grade, card tocando no hover, visualizador do holofote). SQL: nenhum. |
 | 1.11 | 20/11/2026 | Claude Code | E-04/S12 e S13: palco ao vivo nos Templates. O motor ganhou `reels-vlog/palco` (E-08 de lá); clicar num efeito liga o servidor do palco com o próprio Electron e mostra o efeito tocando pelo player do Remotion, com o painel de ajustes montado a partir dos props de exemplo (texto, barras, cor, grupos), Restaurar, Usar com estes ajustes e setas entre efeitos; sem o palco, o loop MP4. Correções achadas no teste: sem desfoque no fundo do palco (o `backdrop-filter` escondia o iframe), `allow="autoplay"` no iframe, `Html5Video` só no palco. D-13 registrada. Testado: `typecheck` e `build` sem erro; os 26 efeitos tocando no palco; no app, servidor ligando sozinho e desligando ao fechar, ajuste de texto e altura mudando o titulo-atras, holofote pausado num quadro com luz e palavra. SQL: nenhum. |
+| 1.12 | 20/11/2026 | Claude Code | E-04/S14: versão 1.1.0 e instalador `release/Estudio-Setup-1.1.0.exe` gerado de novo. Conferido no app empacotado (`release/win-unpacked`): Templates abrindo o holofote no palco ao vivo, com o servidor ligado pelo próprio app (sem Node no PATH) e desligado ao fechar. E-04 concluída. SQL: nenhum. |
 
 ---
 
@@ -125,11 +126,11 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.7 Entregáveis
 - Repositório `estudio-dg` (local, branch `main`).
-- App rodando com `npm start` e instalador `release/Estudio-Setup-1.0.0.exe` (`npm run instalador`).
+- App rodando com `npm start` e instalador `release/Estudio-Setup-1.1.0.exe` (`npm run instalador`).
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** E-04 — palco ao vivo e instalador (pedido do Daniel em 20/11/2026: "vamos fazer o mais pesado de programação, o instalador arrumadinho, todas essas coisas, e os novos vêm por último").
+**Em andamento:** nada (E-04 concluída em 20/11/2026). Próximo: efeitos novos a partir dos vídeos do Instagram do Daniel, quando ele mandar.
 
 #### E-04 — Palco ao vivo nos Templates e instalador 1.1.0
 
@@ -137,7 +138,7 @@ O palco é do motor (E-08 do Social-Midia): uma página com o `<Player>` do Remo
 
 - [x] **S12 — Palco do motor (Social-Midia, E-08/S1) (concluída 20/11/2026):** `reels-vlog/palco/` toca um efeito pelo nome (`?efeito=holofote`), em loop no trecho dele do vídeo de teste, e troca os ajustes ao receber `postMessage`. Pronto quando os 26 tocarem no navegador.
 - [x] **S13 — Palco no app (concluída 20/11/2026):** o processo principal liga o servidor do palco (o próprio Electron fazendo o papel de Node) quando a tela Templates abre e desliga ao fechar o app; clicar num efeito abre o palco ao vivo com o painel de ajustes montado a partir dos `props` de exemplo do `catalogo-efeitos.json` (texto, número, cor, ponto X/Y, liga/desliga, listas); **Restaurar** volta ao exemplo; **Usar com estes ajustes** começa "/efeitos <nome> com {ajustes}" no terminal. Sem o servidor, continua o loop MP4 (S11). Pronto quando: `typecheck`, `build` e ajuste mudando o efeito ao vivo.
-- [ ] **S14 — Instalador 1.1.0:** versão nova, palco conferido no app empacotado (`release/win-unpacked`), `.exe` gerado de novo.
+- [x] **S14 — Instalador 1.1.0 (concluída 20/11/2026):** versão nova, palco conferido no app empacotado (`release/win-unpacked`), `.exe` gerado de novo.
 - Depois: efeitos novos a partir dos vídeos do Instagram do Daniel (quando ele mandar).
 
 Última: E-03 — aba Templates (pedido do Daniel em 20/11/2026: "imagina o Canva… aba de template… template de vídeo, template de foto… eu só queria ver o efeito"; caminho deixado com o Claude: "faz do jeito que você achar melhor").
@@ -251,7 +252,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 |---|---|---|---|---|
 | RNF-01 | Segurança | Renderer isolado: `contextIsolation` ligado, `nodeIntegration` desligado, ponte só pelo `preload`, links abrem fora, sem navegação, CSP | `src/main/main.ts:32`, `src/preload/preload.ts`, `src/renderer/index.html:5` | Alta |
 | RNF-02 | Usabilidade | Visual por tokens (cor, fonte, espaço) num arquivo só, fontes embutidas (funciona offline) | `src/renderer/estilo/tokens.css` | Média |
-| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.0.0.exe` | Alta |
+| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.1.0.exe` | Alta |
 | RNF-04 | Compatibilidade | User-Agent sem acento e protocolo repassando só o Range, para o nome "Estúdio" não quebrar requisições | `src/main/main.ts:34`, `src/main/arquivos.ts:53` | Alta |
 
 ---
