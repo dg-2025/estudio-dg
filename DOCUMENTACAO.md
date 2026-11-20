@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.10 |
+| **Versão do documento** | 1.11 |
 | **Data** | 20/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -23,6 +23,7 @@
 | 1.8 | 16/11/2026 | Claude Code | E-02/S09: galeria estilo celular, com Fotos (tudo por dia: Hoje, Ontem, data; filtros Tudo, Criações, Suas fotos, Vídeos) e Álbuns (um por projeto e um por pasta de material, capa em mosaico, abrir e voltar); Adicionar fotos (escolher ou arrastar com a galeria aberta) copia para `fotos minhas/` e converte HEIC para JPG com o pillow-heif, sem apagar o original; botão para converter os HEIC que já estavam lá; Biblioteca virou Banco de imagens (só o Pixabay; as pastas foram para os Álbuns). Testado: `npm run typecheck` e `npm run build` sem erro; os 4 HEIC do Daniel convertidos pelo app (IMG_2331, 2843, 2865, 2894) e aparecendo em Hoje; prints de Fotos e Álbuns. SQL: nenhum. |
 | 1.9 | 16/11/2026 | Claude Code | E-02/S10: tela Perfil com a cara do Instagram nas cores do estúdio (@, avatar com anel na cor de acento, posts/seguidores/seguindo, nome, bio, link, Editar e Compartilhar perfil, destaques Novo, Já postei, Agenda e Galeria, abas Posts, Reels e Planejados, grade 3:4 do mais novo pro mais antigo com relógio nos que ainda não foram ao ar); dados em `agenda/perfil.json` começando pelo print do Daniel; editar perfil com foto escolhida entre as dele e bio com limite de 150; seguidores vêm da Meta quando a conta estiver conectada. Os 2 reels que já estavam no ar foram registrados como publicados (horário estimado: noite de 15/11). E-02 concluída e instalador gerado de novo. Testado: `npm run typecheck` e `npm run build` sem erro; prints do Perfil e do Editar perfil. SQL: nenhum. |
 | 1.10 | 20/11/2026 | Claude Code | E-03/S11: menu Presets vira **Templates**, com as abas Vídeo (os 26 efeitos do motor de reels tocando em loop no hover, em "Sobre o vídeo" e "Com a pessoa recortada"; clicar abre grande com **Usar este**, que começa "/efeitos <nome> " no terminal; **Atualizar amostras** pede ao Claude o script) e Foto (os modelos de post de antes). Loops gerados pelo `amostras-efeitos.py` do Social-Midia (E-07 de lá); D-12 registrada. Testado: `npm run typecheck` e `npm run build` sem erro; CT-26 conferido com print automático (grade, card tocando no hover, visualizador do holofote). SQL: nenhum. |
+| 1.11 | 20/11/2026 | Claude Code | E-04/S12 e S13: palco ao vivo nos Templates. O motor ganhou `reels-vlog/palco` (E-08 de lá); clicar num efeito liga o servidor do palco com o próprio Electron e mostra o efeito tocando pelo player do Remotion, com o painel de ajustes montado a partir dos props de exemplo (texto, barras, cor, grupos), Restaurar, Usar com estes ajustes e setas entre efeitos; sem o palco, o loop MP4. Correções achadas no teste: sem desfoque no fundo do palco (o `backdrop-filter` escondia o iframe), `allow="autoplay"` no iframe, `Html5Video` só no palco. D-13 registrada. Testado: `typecheck` e `build` sem erro; os 26 efeitos tocando no palco; no app, servidor ligando sozinho e desligando ao fechar, ajuste de texto e altura mudando o titulo-atras, holofote pausado num quadro com luz e palavra. SQL: nenhum. |
 
 ---
 
@@ -128,7 +129,16 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada em andamento (E-03/S11 concluída em 20/11/2026).
+**Em andamento:** E-04 — palco ao vivo e instalador (pedido do Daniel em 20/11/2026: "vamos fazer o mais pesado de programação, o instalador arrumadinho, todas essas coisas, e os novos vêm por último").
+
+#### E-04 — Palco ao vivo nos Templates e instalador 1.1.0
+
+O palco é do motor (E-08 do Social-Midia): uma página com o `<Player>` do Remotion servida pelo Vite em `localhost:4317`. O app só liga o servidor, mostra a página num iframe e manda os ajustes por mensagem (D-13).
+
+- [x] **S12 — Palco do motor (Social-Midia, E-08/S1) (concluída 20/11/2026):** `reels-vlog/palco/` toca um efeito pelo nome (`?efeito=holofote`), em loop no trecho dele do vídeo de teste, e troca os ajustes ao receber `postMessage`. Pronto quando os 26 tocarem no navegador.
+- [x] **S13 — Palco no app (concluída 20/11/2026):** o processo principal liga o servidor do palco (o próprio Electron fazendo o papel de Node) quando a tela Templates abre e desliga ao fechar o app; clicar num efeito abre o palco ao vivo com o painel de ajustes montado a partir dos `props` de exemplo do `catalogo-efeitos.json` (texto, número, cor, ponto X/Y, liga/desliga, listas); **Restaurar** volta ao exemplo; **Usar com estes ajustes** começa "/efeitos <nome> com {ajustes}" no terminal. Sem o servidor, continua o loop MP4 (S11). Pronto quando: `typecheck`, `build` e ajuste mudando o efeito ao vivo.
+- [ ] **S14 — Instalador 1.1.0:** versão nova, palco conferido no app empacotado (`release/win-unpacked`), `.exe` gerado de novo.
+- Depois: efeitos novos a partir dos vídeos do Instagram do Daniel (quando ele mandar).
 
 Última: E-03 — aba Templates (pedido do Daniel em 20/11/2026: "imagina o Canva… aba de template… template de vídeo, template de foto… eu só queria ver o efeito"; caminho deixado com o Claude: "faz do jeito que você achar melhor").
 
@@ -174,6 +184,8 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RF-27 | Pedir um novo: começa no terminal "faz um carrossel no preset X sobre " | Média | `src/renderer/telas/templates.ts:108` | Implementado |
 | RF-28 | Templates, aba Vídeo: efeitos lidos de `reels-vlog/src/presets/registro.ts`, separados em "Sobre o vídeo" e "Com a pessoa recortada", cada card com o loop de `biblioteca/presets-demo/efeitos/<nome>.mp4` tocando no hover; sem loop, "sem amostra" | Alta | `src/main/presets.ts:71` | Implementado |
 | RF-29 | Efeito: clicar abre o loop grande no visualizador (setas passam pelos outros) com **Usar este** (começa "/efeitos <nome> " no terminal); **Atualizar amostras** pede ao Claude para rodar `scripts/amostras-efeitos.py` | Média | `src/renderer/telas/templates.ts:23` | Implementado |
+| RF-30 | Palco ao vivo: clicar num efeito liga o servidor do palco do motor (`reels-vlog/palco`, 127.0.0.1:4317) com o próprio Electron como Node e mostra o efeito tocando pelo player do Remotion num iframe; sem o palco, abre o loop MP4 (RF-29) com o motivo | Alta | `src/main/palco.ts:48` | Implementado |
+| RF-31 | Ajustes ao vivo: painel montado a partir dos props de exemplo que o palco manda (texto, número em barra, cor, liga/desliga, grupos para pontos e listas); cada mudança vai ao palco por mensagem; **Restaurar o exemplo**; **Usar com estes ajustes** começa "/efeitos <nome> com estes ajustes: {…}" no terminal; setas trocam de efeito | Alta | `src/renderer/palco.ts:55` | Implementado |
 | RF-40 | Biblioteca: seções Suas fotos, Fotos dos posts, Recortes, Vídeos do banco, Referências premium e Referências, lidas das pastas do Social-Midia | Alta | `src/main/biblioteca.ts:49` | Implementado |
 | RF-41 | Grade por seção com miniaturas (recortes em fundo xadrez), vídeo toca ao passar o mouse, visualizador com Mandar pro Claude | Média | `src/renderer/telas/biblioteca.ts:12` | Implementado |
 | RF-42 | Busca no Pixabay (fotos ou vídeos, em português), marcando as já usadas | Alta | `src/main/pixabay.ts:57`, `src/renderer/telas/biblioteca.ts:60` | Implementado |
@@ -290,6 +302,7 @@ Decisões (E-01, aprovadas pelo Daniel em 15/11/2026):
 | D-10 | Galeria em duas vistas, Fotos (tudo por data) e Álbuns (projetos e pastas de material); "Adicionar fotos" copia para `fotos minhas/` e converte HEIC para JPG. O banco do Pixabay continua num item próprio do menu. |
 | D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. |
 | D-12 | Templates sem React no app: o Remotion do Social-Midia gera um loop MP4 curto por efeito (`amostras-efeitos.py`, E-07 de lá) e o app só mostra os arquivos, como faz com os reels. Palco ao vivo com ajustes fica para depois (Ideias soltas). |
+| D-13 | Palco ao vivo fora do app: a página com o `<Player>` mora no motor (`reels-vlog/palco`, Vite) e o app só a mostra num iframe de `127.0.0.1:4317` (CSP `frame-src` só para esse endereço; mensagens aceitas só dessa origem). O app liga o servidor com o próprio Electron (`ELECTRON_RUN_AS_NODE`), aproveita se já estiver ligado e desliga ao fechar. Os ajustes vêm dos props de exemplo do `catalogo-efeitos.json`, sem schema escrito à mão. O fundo do palco não usa `backdrop-filter` (escondia o iframe) e o iframe tem `allow="autoplay"` (o vídeo base tem som). |
 
 ### 6.2 Diagrama de arquitetura (Macro)
 
@@ -318,9 +331,9 @@ flowchart TD
 /release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts
+  /main             processo principal: main.ts (janela, IPC), palco.ts (servidor do palco ao vivo), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts
   /preload          preload.ts (ponte com lista fechada de funções)
-  /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, globais.d.ts
+  /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, palco.ts (palco ao vivo e ajustes), globais.d.ts
     /telas          galeria.ts, templates.ts, biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
@@ -352,6 +365,7 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-24 | RF-24 | Galeria ao vivo | Renderizar algo novo com o Claude | A galeria se atualiza sozinha |
 | CT-25 | RF-25, RF-26, RF-27 | Templates, Foto | Menu Templates, aba Foto, clicar num modelo, Pedir um novo | Exemplos no visualizador e o pedido começado no terminal |
 | CT-26 | RF-28, RF-29 | Templates, Vídeo | Menu Templates, aba Vídeo, passar o mouse num card, clicar, Usar este | Card toca o loop; visualizador com o efeito e "/efeitos <nome> " começado no terminal |
+| CT-27 | RF-30, RF-31 | Palco ao vivo | Templates, Vídeo, clicar num efeito, mexer num ajuste, Restaurar, Próximo, Usar com estes ajustes | Efeito tocando ao vivo, mudando na hora com o ajuste, voltando ao exemplo, trocando de efeito e o pedido com os ajustes no terminal |
 | CT-40 | RF-40, RF-41 | Ver recortes | Biblioteca > Recortes | Recortes em fundo xadrez |
 | CT-42 | RF-42 | Buscar no banco | Biblioteca > Banco Pixabay, "barbearia" | Resultados com as já usadas marcadas |
 | CT-43 | RF-43 | Baixar | Abrir um resultado e Baixar pra biblioteca | Arquivo em `public/posts/fotos`, linha no `FONTES.md`, id no `banco-usadas.json` |
@@ -409,6 +423,8 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-27 | Pedir um novo | CT-25 | `src/renderer/telas/templates.ts:108` | Implementado |
 | RF-28 | Templates, Vídeo | CT-26 | `src/main/presets.ts:71` | Implementado |
 | RF-29 | Usar este e Atualizar amostras | CT-26 | `src/renderer/telas/templates.ts:23` | Implementado |
+| RF-30 | Palco ao vivo | CT-27 | `src/main/palco.ts:48` | Implementado |
+| RF-31 | Ajustes ao vivo | CT-27 | `src/renderer/palco.ts:55` | Implementado |
 | RN-04 | Protocolo restrito | CT-20 | `src/main/arquivos.ts:16` | Implementado |
 | RN-05 | Faixa fora da galeria | CT-20 | `src/main/galeria.ts:47` | Implementado |
 | RF-40 | Biblioteca | CT-40 | `src/main/biblioteca.ts:49` | Implementado |

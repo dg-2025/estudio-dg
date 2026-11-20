@@ -181,6 +181,32 @@ code { font-family: var(--mono); font-size: 12px; background: var(--painel-2); p
 .visual-acoes .botao { justify-content: flex-start; }
 .visual-nav { display: flex; gap: var(--e2); margin-top: auto; }
 .visual-nav .botao { flex: 1; }
+
+/* palco ao vivo dos efeitos (E-04/S13) */
+/* sem backdrop-filter: o desfoque esconde o iframe de outra origem (o palco ficava preto) */
+.palco-vivo { grid-template-columns: 1fr 380px; backdrop-filter: none; background: rgba(14, 13, 12, 0.97); }
+.palco-moldura { position: relative; height: calc(100vh - 120px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 10px; overflow: hidden; background: #000; box-shadow: var(--sombra); }
+.palco-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; }
+.palco-espera { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: var(--e2); color: var(--texto-3); font-size: 13px; background: var(--painel-2); }
+.palco-espera[hidden] { display: none; }
+.palco-lado { overflow-y: auto; }
+.palco-lado .visual-acoes { margin-top: var(--e3); }
+.aj-painel { display: flex; flex-direction: column; gap: var(--e3); margin-top: var(--e3); }
+.aj-vazio { margin: 0; color: var(--texto-3); font-size: 13px; }
+.aj { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.aj-nome { color: var(--texto-2); text-transform: capitalize; }
+.aj input[type="text"] { background: var(--painel-2); border: 1px solid var(--borda); border-radius: var(--raio); color: var(--texto); padding: 7px 10px; font: inherit; }
+.aj input[type="text"]:focus { outline: none; border-color: var(--acento); }
+.aj-linha { display: flex; align-items: center; gap: var(--e2); }
+.aj-linha input[type="range"] { flex: 1; accent-color: var(--acento); }
+.aj-linha output { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; color: var(--texto-3); font-size: 12px; }
+.aj-liga { flex-direction: row; align-items: center; gap: var(--e2); }
+.aj-liga input { accent-color: var(--acento); }
+.aj-cor { flex-direction: row; align-items: center; justify-content: space-between; }
+.aj-cor input { width: 44px; height: 28px; padding: 0; border: 1px solid var(--borda); border-radius: 6px; background: none; }
+.aj-grupo { border: 1px solid var(--borda); border-radius: var(--raio); padding: var(--e2) var(--e3) var(--e3); margin: 0; display: flex; flex-direction: column; gap: var(--e2); }
+.aj-grupo legend { padding: 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--acento); }
+.aj-grupo.n1, .aj-grupo.n2 { border-style: dashed; }
 .visual-dica { margin: var(--e3) 0 0; color: var(--texto-3); font-size: 12px; }
 
 /* ---------- biblioteca ---------- */

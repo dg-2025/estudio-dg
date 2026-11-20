@@ -14,6 +14,7 @@ import { baixar, buscar, type Resultado, temChave } from "./pixabay";
 import { statusServicos } from "./servicos";
 import { conta, iniciarRodada, publicar } from "./meta";
 import { lerPerfil, type Perfil, salvarPerfil } from "./perfil";
+import { desligarPalco, ligarPalco } from "./palco";
 import { listarEfeitos, listarPresets } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
@@ -119,6 +120,7 @@ ipcMain.handle("anexo:arquivo", (_e, origem: string) => anexarArquivo(lerConfig(
 ipcMain.handle("galeria:listar", () => listarGaleria());
 ipcMain.handle("presets:listar", () => listarPresets(listarGaleria()));
 ipcMain.handle("efeitos:listar", () => listarEfeitos());
+ipcMain.handle("palco:ligar", () => ligarPalco());
 ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
   const abs = resolverDentro(rel);
   if (abs) shell.showItemInFolder(abs);
@@ -175,3 +177,4 @@ app.whenReady().then(() => {
   iniciarRodada(() => lerConfig().publicacaoAutomatica, (t) => enviar("aviso", t));
 });
 app.on("window-all-closed", () => app.quit());
+app.on("will-quit", () => desligarPalco());

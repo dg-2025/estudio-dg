@@ -1,6 +1,7 @@
 // Tela Templates (RF-25 a RF-29): Vídeo = os efeitos do motor de reels tocando em loop (E-03/S11);
 // Foto = os modelos do motor de posts, com os exemplos já feitos.
 import type { Efeito, Preset } from "../../preload/preload";
+import { abrirPalco } from "../palco";
 import { abrirVisualizador, type Midia } from "../visualizador";
 import { avisar, cascata, claude, esc, ico, ligarVideoNoHover, urlMini } from "../util";
 
@@ -24,6 +25,13 @@ export async function telaTemplates(el: HTMLElement) {
     claude.abrir();
     claude.escrever(`/efeitos ${nome} `);
     avisar("Pedido começado na conversa, completa com o vídeo e o texto");
+  };
+  const verLoop = (nome: string) => {
+    const e = efeitos.find((x) => x.nome === nome);
+    if (!e?.amostra) return usar(nome);
+    const lista: Midia[] = efeitos.filter((x) => x.amostra).map((x) => ({ tipo: "reel", video: true, titulo: x.nome, sub: x.desc, rel: x.amostra! }));
+    const atual = lista.find((m) => m.titulo === nome)!;
+    abrirVisualizador(atual, [{ nome: "Usar este", icone: "mais", principal: true, fazer: (m) => usar(m.titulo) }], lista);
   };
   const atualizarAmostras = () => {
     claude.abrir();
@@ -52,7 +60,7 @@ export async function telaTemplates(el: HTMLElement) {
     let corpo: string;
     let sub: string;
     if (aba === "video") {
-      sub = `${efeitos.length} efeitos do motor de reels. Passe o mouse pra ver tocando; clique pra ver grande e usar.${semAmostra ? ` ${semAmostra} ainda sem amostra.` : ""}`;
+      sub = `${efeitos.length} efeitos do motor de reels. Passe o mouse pra ver tocando; clique pra abrir no palco ao vivo e ajustar.${semAmostra ? ` ${semAmostra} ainda sem amostra.` : ""}`;
       corpo = GRUPOS_VIDEO.map(([g, f]) => ({ g, itens: efeitos.filter(f) }))
         .filter((x) => x.itens.length)
         .map(({ g, itens }) => secao(g, itens.length, itens.map(cardEfeito).join(""), true))
@@ -90,10 +98,8 @@ export async function telaTemplates(el: HTMLElement) {
     const ef = alvo.closest<HTMLElement>("[data-efeito]");
     if (ef) {
       const e = efeitos.find((x) => x.nome === ef.dataset.efeito)!;
-      if (!e.amostra) return usar(e.nome);
-      const lista: Midia[] = efeitos.filter((x) => x.amostra).map((x) => ({ tipo: "reel", video: true, titulo: x.nome, sub: x.desc, rel: x.amostra! }));
-      const atual = lista.find((m) => m.titulo === e.nome)!;
-      return abrirVisualizador(atual, [{ nome: "Usar este", icone: "mais", principal: true, fazer: (m) => usar(m.titulo) }], lista);
+      // palco ao vivo (S13); se o palco não ligar, o loop MP4 (S11)
+      return abrirPalco(efeitos, e.nome, verLoop);
     }
 
     const ft = alvo.closest<HTMLElement>("[data-foto]");

@@ -6,10 +6,11 @@ import type { Secao } from "../main/biblioteca";
 import type { ResultadoImportar } from "../main/importar";
 import type { Resultado } from "../main/pixabay";
 import type { Perfil } from "../main/perfil";
+import type { StatusPalco } from "../main/palco";
 import type { Efeito, Preset } from "../main/presets";
 import type { Status } from "../main/servicos";
 
-export type { Agenda, Efeito, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
+export type { Agenda, Efeito, StatusPalco, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
 
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
 
@@ -50,6 +51,7 @@ const api = {
   },
   presets: { listar: () => ipcRenderer.invoke("presets:listar") as Promise<Preset[]> },
   efeitos: { listar: () => ipcRenderer.invoke("efeitos:listar") as Promise<Efeito[]> },
+  palco: { ligar: () => ipcRenderer.invoke("palco:ligar") as Promise<StatusPalco> },
   biblioteca: { listar: () => ipcRenderer.invoke("biblioteca:listar") as Promise<Secao[]> },
   pixabay: {
     temChave: () => ipcRenderer.invoke("pixabay:temChave") as Promise<boolean>,
