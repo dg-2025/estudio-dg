@@ -83,3 +83,39 @@ export function listarEfeitos(): Efeito[] {
   }
   return efeitos;
 }
+
+// Presets de vídeo (E-05): efeitos recortados dos reels de referência, um clipe curto por efeito.
+// Fonte: biblioteca/presets/presets-video.json, gerado por reels-vlog/scripts/referencias.py (E-09 do Social-Midia).
+export type PresetVideo = {
+  id: string;
+  nome: string;
+  categoria: string;
+  inicio: number;
+  fim: number;
+  descricao: string;
+  como_pedir: string;
+  usar_em: string[];
+  precisa: string[];
+  dificuldade: string;
+  referencia: string; // rNN
+  video_ref: string; // título do vídeo de referência
+  estilo_ref: string;
+  nicho: string;
+  clip: string; // caminhos relativos ao Social-Midia
+  capa: string;
+  original: string;
+};
+
+const PASTA_PRESETS = "biblioteca/presets";
+
+export function listarPresetsVideo(): PresetVideo[] {
+  const raiz = lerConfig().pastaSocialMidia;
+  try {
+    const dados = JSON.parse(fs.readFileSync(path.join(raiz, PASTA_PRESETS, "presets-video.json"), "utf-8")) as { efeitos: PresetVideo[] };
+    return dados.efeitos
+      .map((e) => ({ ...e, clip: `${PASTA_PRESETS}/${e.clip}`, capa: `${PASTA_PRESETS}/${e.capa}` }))
+      .filter((e) => fs.existsSync(path.join(raiz, e.clip)));
+  } catch {
+    return [];
+  }
+}

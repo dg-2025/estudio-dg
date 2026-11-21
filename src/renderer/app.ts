@@ -126,6 +126,7 @@ const alternar = (abrir: boolean) => {
   if (abrir) setTimeout(() => (painel.ajustar(), painel.focar()), 260);
 };
 claude.abrir = () => alternar(true);
+claude.recolher = () => alternar(false);
 claude.escrever = (t) => painel.escreverTexto(t);
 $("recolher").addEventListener("click", () => alternar(false));
 $("abrir-terminal").addEventListener("click", () => alternar(true));

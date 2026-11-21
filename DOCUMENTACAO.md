@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.12 |
+| **Versão do documento** | 1.13 |
 | **Data** | 20/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -25,6 +25,7 @@
 | 1.10 | 20/11/2026 | Claude Code | E-03/S11: menu Presets vira **Templates**, com as abas Vídeo (os 26 efeitos do motor de reels tocando em loop no hover, em "Sobre o vídeo" e "Com a pessoa recortada"; clicar abre grande com **Usar este**, que começa "/efeitos <nome> " no terminal; **Atualizar amostras** pede ao Claude o script) e Foto (os modelos de post de antes). Loops gerados pelo `amostras-efeitos.py` do Social-Midia (E-07 de lá); D-12 registrada. Testado: `npm run typecheck` e `npm run build` sem erro; CT-26 conferido com print automático (grade, card tocando no hover, visualizador do holofote). SQL: nenhum. |
 | 1.11 | 20/11/2026 | Claude Code | E-04/S12 e S13: palco ao vivo nos Templates. O motor ganhou `reels-vlog/palco` (E-08 de lá); clicar num efeito liga o servidor do palco com o próprio Electron e mostra o efeito tocando pelo player do Remotion, com o painel de ajustes montado a partir dos props de exemplo (texto, barras, cor, grupos), Restaurar, Usar com estes ajustes e setas entre efeitos; sem o palco, o loop MP4. Correções achadas no teste: sem desfoque no fundo do palco (o `backdrop-filter` escondia o iframe), `allow="autoplay"` no iframe, `Html5Video` só no palco. D-13 registrada. Testado: `typecheck` e `build` sem erro; os 26 efeitos tocando no palco; no app, servidor ligando sozinho e desligando ao fechar, ajuste de texto e altura mudando o titulo-atras, holofote pausado num quadro com luz e palavra. SQL: nenhum. |
 | 1.12 | 20/11/2026 | Claude Code | E-04/S14: versão 1.1.0 e instalador `release/Estudio-Setup-1.1.0.exe` gerado de novo. Conferido no app empacotado (`release/win-unpacked`): Templates abrindo o holofote no palco ao vivo, com o servidor ligado pelo próprio app (sem Node no PATH) e desligado ao fechar. E-04 concluída. SQL: nenhum. |
+| 1.13 | 21/11/2026 | Claude Code | E-05/S15: Templates refeitos a pedido do Daniel ("tira tudo que tem de preset… presets de vídeo e de capas… separar carrosséis, capas e presets… quero só o corte do vídeo"). Três abas: **Presets de vídeo** (347 efeitos recortados de 31 reels de referência, E-09 do Social-Midia), **Capas** e **Carrosséis**. Layout do animaqui: menu de categorias e de vídeos de referência com busca à esquerda, clipes no meio, detalhe à direita (clipe, "no vídeo original" no momento do efeito, pra pedir, fica bom em, precisa de, de onde veio) e barra de **montagem** para juntar efeitos e pedir "/montar … com <conteúdo>". O painel do Claude recolhe ao abrir a tela. Os efeitos antigos do motor (RF-28 a RF-31, palco ao vivo) saíram da tela; o código ficou. D-14 registrada. Testado: `typecheck` e `build` sem erro; prints do app com filtro por categoria e por referência, detalhe tocando, original pulando para o tempo do efeito, montagem com dois itens, aba Capas. SQL: nenhum. |
 
 ---
 
@@ -130,7 +131,14 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada (E-04 concluída em 20/11/2026). Próximo: efeitos novos a partir dos vídeos do Instagram do Daniel, quando ele mandar.
+**Em andamento:** nada (E-05/S15 concluída em 21/11/2026). Próximo: S16, instalador 1.2.0, depois de o Daniel olhar a tela nova.
+
+#### E-05 — Biblioteca de presets de vídeo, capas e carrosséis
+
+Pedido do Daniel em 21/11/2026: tirar os presets antigos (efeitos feitos com a cara dele) e organizar de forma sistemática. **Preset de vídeo = o corte do reel de referência mostrando o efeito**, com nome, como foi usado e o que pedir, para ele ver e pedir para montar ("um edit de carro com esse efeito, usando o banco de imagens"). Capas e carrosséis ficam separados. Quem extrai e corta é o Social-Midia (E-09 de lá: `scripts/referencias.py`, 31 vídeos de `Documents/Remotion`); o app só lê `biblioteca/presets/presets-video.json`.
+
+- [x] **S15 — Templates em três colunas (concluída 21/11/2026):** abas Presets de vídeo, Capas e Carrosséis; menu à esquerda (busca, categorias com contagem, vídeos de referência), grade de clipes tocando no hover, detalhe à direita, barra de montagem e skill `/montar` no Social-Midia.
+- [ ] **S16 — Instalador 1.2.0:** versão nova e `.exe` gerado de novo, depois do ok do Daniel na tela.
 
 #### E-04 — Palco ao vivo nos Templates e instalador 1.1.0
 
@@ -182,11 +190,15 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RF-24 | Galeria ao vivo: mudança em `projetos/` atualiza a tela aberta ou marca o menu | Média | `src/main/galeria.ts:81`, `src/renderer/app.ts:69` | Implementado |
 | RF-25 | Templates, aba Foto: modelos lidos do `registro.ts` do motor de posts, agrupados (camadas, capas, carrosséis) | Alta | `src/main/presets.ts:11` | Implementado |
 | RF-26 | Exemplos de cada preset: JSONs de `src/data/posts` cujo resultado está na galeria; sem isso, a imagem do catálogo antigo | Média | `src/main/presets.ts:49` | Implementado |
-| RF-27 | Pedir um novo: começa no terminal "faz um carrossel no preset X sobre " | Média | `src/renderer/telas/templates.ts:108` | Implementado |
-| RF-28 | Templates, aba Vídeo: efeitos lidos de `reels-vlog/src/presets/registro.ts`, separados em "Sobre o vídeo" e "Com a pessoa recortada", cada card com o loop de `biblioteca/presets-demo/efeitos/<nome>.mp4` tocando no hover; sem loop, "sem amostra" | Alta | `src/main/presets.ts:71` | Implementado |
-| RF-29 | Efeito: clicar abre o loop grande no visualizador (setas passam pelos outros) com **Usar este** (começa "/efeitos <nome> " no terminal); **Atualizar amostras** pede ao Claude para rodar `scripts/amostras-efeitos.py` | Média | `src/renderer/telas/templates.ts:23` | Implementado |
-| RF-30 | Palco ao vivo: clicar num efeito liga o servidor do palco do motor (`reels-vlog/palco`, 127.0.0.1:4317) com o próprio Electron como Node e mostra o efeito tocando pelo player do Remotion num iframe; sem o palco, abre o loop MP4 (RF-29) com o motivo | Alta | `src/main/palco.ts:48` | Implementado |
-| RF-31 | Ajustes ao vivo: painel montado a partir dos props de exemplo que o palco manda (texto, número em barra, cor, liga/desliga, grupos para pontos e listas); cada mudança vai ao palco por mensagem; **Restaurar o exemplo**; **Usar com estes ajustes** começa "/efeitos <nome> com estes ajustes: {…}" no terminal; setas trocam de efeito | Alta | `src/renderer/palco.ts:55` | Implementado |
+| RF-27 | Capas e Carrosséis (abas separadas desde a E-05): detalhe com o exemplo grande, **Pedir um novo** começa "/posts <modelo> sobre " no terminal e **Ver os exemplos** abre o visualizador | Média | `src/renderer/telas/templates.ts:200` | Implementado |
+| RF-28 | Templates, aba Vídeo: efeitos lidos de `reels-vlog/src/presets/registro.ts`, separados em "Sobre o vídeo" e "Com a pessoa recortada", cada card com o loop de `biblioteca/presets-demo/efeitos/<nome>.mp4` tocando no hover; sem loop, "sem amostra" | Alta | `src/main/presets.ts:71` | Fora da tela desde a E-05 (código mantido) |
+| RF-29 | Efeito: clicar abre o loop grande no visualizador (setas passam pelos outros) com **Usar este** (começa "/efeitos <nome> " no terminal); **Atualizar amostras** pede ao Claude para rodar `scripts/amostras-efeitos.py` | Média | `src/renderer/telas/templates.ts:23` | Fora da tela desde a E-05 (código mantido) |
+| RF-30 | Palco ao vivo: clicar num efeito liga o servidor do palco do motor (`reels-vlog/palco`, 127.0.0.1:4317) com o próprio Electron como Node e mostra o efeito tocando pelo player do Remotion num iframe; sem o palco, abre o loop MP4 (RF-29) com o motivo | Alta | `src/main/palco.ts:48` | Fora da tela desde a E-05 (código mantido) |
+| RF-31 | Ajustes ao vivo: painel montado a partir dos props de exemplo que o palco manda (texto, número em barra, cor, liga/desliga, grupos para pontos e listas); cada mudança vai ao palco por mensagem; **Restaurar o exemplo**; **Usar com estes ajustes** começa "/efeitos <nome> com estes ajustes: {…}" no terminal; setas trocam de efeito | Alta | `src/renderer/palco.ts:55` | Fora da tela desde a E-05 (código mantido) |
+| RF-32 | Templates, aba **Presets de vídeo**: efeitos lidos de `biblioteca/presets/presets-video.json` (Social-Midia, E-09), cada card com o clipe do reel de referência tocando no hover | Alta | `src/main/presets.ts:111` | Implementado |
+| RF-33 | Menu à esquerda (jeito do animaqui): busca, **Efeitos** por categoria (Transições, Texto e títulos, Câmera e movimento, Gráficos e UI, Recorte, Cor/luz/textura, Telas e molduras, Legendas) e **Vídeos de referência** com nicho e contagem; Capas e Carrosséis têm o próprio menu | Alta | `src/renderer/telas/templates.ts:79` | Implementado |
+| RF-34 | Detalhe à direita: clipe em loop, **No vídeo original** (o reel inteiro a partir do momento do efeito), descrição, "pra pedir", "fica bom em", "precisa de", dificuldade e link para o vídeo de referência | Alta | `src/renderer/telas/templates.ts:148` | Implementado |
+| RF-35 | Montagem: **Pôr na montagem** junta vários efeitos numa barra embaixo; escolhe o conteúdo (banco de imagens, vídeo seu, fotos suas, só texto) e **Pedir pra montar** começa "/montar <ids> com <conteúdo>. Assunto: " no terminal (skill `/montar` do Social-Midia). O painel do Claude recolhe ao entrar na tela e volta ao pedir | Alta | `src/renderer/telas/templates.ts:241` | Implementado |
 | RF-40 | Biblioteca: seções Suas fotos, Fotos dos posts, Recortes, Vídeos do banco, Referências premium e Referências, lidas das pastas do Social-Midia | Alta | `src/main/biblioteca.ts:49` | Implementado |
 | RF-41 | Grade por seção com miniaturas (recortes em fundo xadrez), vídeo toca ao passar o mouse, visualizador com Mandar pro Claude | Média | `src/renderer/telas/biblioteca.ts:12` | Implementado |
 | RF-42 | Busca no Pixabay (fotos ou vídeos, em português), marcando as já usadas | Alta | `src/main/pixabay.ts:57`, `src/renderer/telas/biblioteca.ts:60` | Implementado |
@@ -304,6 +316,7 @@ Decisões (E-01, aprovadas pelo Daniel em 15/11/2026):
 | D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. |
 | D-12 | Templates sem React no app: o Remotion do Social-Midia gera um loop MP4 curto por efeito (`amostras-efeitos.py`, E-07 de lá) e o app só mostra os arquivos, como faz com os reels. Palco ao vivo com ajustes fica para depois (Ideias soltas). |
 | D-13 | Palco ao vivo fora do app: a página com o `<Player>` mora no motor (`reels-vlog/palco`, Vite) e o app só a mostra num iframe de `127.0.0.1:4317` (CSP `frame-src` só para esse endereço; mensagens aceitas só dessa origem). O app liga o servidor com o próprio Electron (`ELECTRON_RUN_AS_NODE`), aproveita se já estiver ligado e desliga ao fechar. Os ajustes vêm dos props de exemplo do `catalogo-efeitos.json`, sem schema escrito à mão. O fundo do palco não usa `backdrop-filter` (escondia o iframe) e o iframe tem `allow="autoplay"` (o vídeo base tem som). |
+| D-14 | Preset de vídeo é o **corte do reel de referência**, não um render do motor (pedido do Daniel em 21/11/2026). O Social-Midia corta e cataloga (`referencias.py`, um `efeitos.json` por vídeo escrito olhando os quadros); o app só lê o JSON e os clipes. Montar vira pedido para a skill `/montar`, que recria o efeito em Remotion com o conteúdo escolhido. Os efeitos antigos e o palco ao vivo saíram da tela, mas o código ficou (`palco.ts`, `listarEfeitos`), para voltar se o Daniel quiser. |
 
 ### 6.2 Diagrama de arquitetura (Macro)
 
@@ -367,6 +380,7 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-25 | RF-25, RF-26, RF-27 | Templates, Foto | Menu Templates, aba Foto, clicar num modelo, Pedir um novo | Exemplos no visualizador e o pedido começado no terminal |
 | CT-26 | RF-28, RF-29 | Templates, Vídeo | Menu Templates, aba Vídeo, passar o mouse num card, clicar, Usar este | Card toca o loop; visualizador com o efeito e "/efeitos <nome> " começado no terminal |
 | CT-27 | RF-30, RF-31 | Palco ao vivo | Templates, Vídeo, clicar num efeito, mexer num ajuste, Restaurar, Próximo, Usar com estes ajustes | Efeito tocando ao vivo, mudando na hora com o ajuste, voltando ao exemplo, trocando de efeito e o pedido com os ajustes no terminal |
+| CT-28 | RF-32 a RF-35 | Biblioteca de presets | Templates, Presets de vídeo: buscar, filtrar por categoria e por vídeo de referência, clicar num card, No vídeo original, pôr dois na montagem, Pedir pra montar; abas Capas e Carrosséis | Grade filtrada com contagem certa; detalhe tocando o clipe; original começando no tempo do efeito; barra com os dois e o pedido "/montar …" no terminal; capas e carrosséis separados |
 | CT-40 | RF-40, RF-41 | Ver recortes | Biblioteca > Recortes | Recortes em fundo xadrez |
 | CT-42 | RF-42 | Buscar no banco | Biblioteca > Banco Pixabay, "barbearia" | Resultados com as já usadas marcadas |
 | CT-43 | RF-43 | Baixar | Abrir um resultado e Baixar pra biblioteca | Arquivo em `public/posts/fotos`, linha no `FONTES.md`, id no `banco-usadas.json` |
@@ -421,11 +435,15 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-24 | Galeria ao vivo | CT-24 | `src/main/galeria.ts:81` | Implementado |
 | RF-25 | Templates, Foto | CT-25 | `src/main/presets.ts:11` | Implementado |
 | RF-26 | Exemplos | CT-25 | `src/main/presets.ts:49` | Implementado |
-| RF-27 | Pedir um novo | CT-25 | `src/renderer/telas/templates.ts:108` | Implementado |
-| RF-28 | Templates, Vídeo | CT-26 | `src/main/presets.ts:71` | Implementado |
-| RF-29 | Usar este e Atualizar amostras | CT-26 | `src/renderer/telas/templates.ts:23` | Implementado |
-| RF-30 | Palco ao vivo | CT-27 | `src/main/palco.ts:48` | Implementado |
-| RF-31 | Ajustes ao vivo | CT-27 | `src/renderer/palco.ts:55` | Implementado |
+| RF-27 | Pedir um novo (Capas e Carrosséis) | CT-25 | `src/renderer/telas/templates.ts:200` | Implementado |
+| RF-28 | Templates, Vídeo | CT-26 | `src/main/presets.ts:71` | Fora da tela desde a E-05 (código mantido) |
+| RF-29 | Usar este e Atualizar amostras | CT-26 | `src/renderer/telas/templates.ts:23` | Fora da tela desde a E-05 (código mantido) |
+| RF-30 | Palco ao vivo | CT-27 | `src/main/palco.ts:48` | Fora da tela desde a E-05 (código mantido) |
+| RF-31 | Ajustes ao vivo | CT-27 | `src/renderer/palco.ts:55` | Fora da tela desde a E-05 (código mantido) |
+| RF-32 | Presets de vídeo | CT-28 | `src/main/presets.ts:111` | Implementado |
+| RF-33 | Menu de categorias e referências | CT-28 | `src/renderer/telas/templates.ts:79` | Implementado |
+| RF-34 | Detalhe do preset | CT-28 | `src/renderer/telas/templates.ts:148` | Implementado |
+| RF-35 | Montagem e /montar | CT-28 | `src/renderer/telas/templates.ts:241` | Implementado |
 | RN-04 | Protocolo restrito | CT-20 | `src/main/arquivos.ts:16` | Implementado |
 | RN-05 | Faixa fora da galeria | CT-20 | `src/main/galeria.ts:47` | Implementado |
 | RF-40 | Biblioteca | CT-40 | `src/main/biblioteca.ts:49` | Implementado |

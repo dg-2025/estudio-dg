@@ -15,7 +15,7 @@ import { statusServicos } from "./servicos";
 import { conta, iniciarRodada, publicar } from "./meta";
 import { lerPerfil, type Perfil, salvarPerfil } from "./perfil";
 import { desligarPalco, ligarPalco } from "./palco";
-import { listarEfeitos, listarPresets } from "./presets";
+import { listarEfeitos, listarPresets, listarPresetsVideo } from "./presets";
 import { abrirTerminal, type Sessao } from "./terminal";
 
 let janela: BrowserWindow | null = null;
@@ -120,6 +120,7 @@ ipcMain.handle("anexo:arquivo", (_e, origem: string) => anexarArquivo(lerConfig(
 ipcMain.handle("galeria:listar", () => listarGaleria());
 ipcMain.handle("presets:listar", () => listarPresets(listarGaleria()));
 ipcMain.handle("efeitos:listar", () => listarEfeitos());
+ipcMain.handle("presets:video", () => listarPresetsVideo());
 ipcMain.handle("palco:ligar", () => ligarPalco());
 ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
   const abs = resolverDentro(rel);

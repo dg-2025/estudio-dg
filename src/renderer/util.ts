@@ -56,6 +56,7 @@ export function avisar(t: string) {
 export const claude = {
   escrever: (_t: string) => {},
   abrir: () => {},
+  recolher: () => {},
 };
 // manda um arquivo (ou pasta) do Social-Midia pra conversa, sem apertar Enter
 export async function mandarProClaude(rel: string, texto = "") {
