@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.13 |
+| **Versão do documento** | 1.14 |
 | **Data** | 20/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -26,6 +26,7 @@
 | 1.11 | 20/11/2026 | Claude Code | E-04/S12 e S13: palco ao vivo nos Templates. O motor ganhou `reels-vlog/palco` (E-08 de lá); clicar num efeito liga o servidor do palco com o próprio Electron e mostra o efeito tocando pelo player do Remotion, com o painel de ajustes montado a partir dos props de exemplo (texto, barras, cor, grupos), Restaurar, Usar com estes ajustes e setas entre efeitos; sem o palco, o loop MP4. Correções achadas no teste: sem desfoque no fundo do palco (o `backdrop-filter` escondia o iframe), `allow="autoplay"` no iframe, `Html5Video` só no palco. D-13 registrada. Testado: `typecheck` e `build` sem erro; os 26 efeitos tocando no palco; no app, servidor ligando sozinho e desligando ao fechar, ajuste de texto e altura mudando o titulo-atras, holofote pausado num quadro com luz e palavra. SQL: nenhum. |
 | 1.12 | 20/11/2026 | Claude Code | E-04/S14: versão 1.1.0 e instalador `release/Estudio-Setup-1.1.0.exe` gerado de novo. Conferido no app empacotado (`release/win-unpacked`): Templates abrindo o holofote no palco ao vivo, com o servidor ligado pelo próprio app (sem Node no PATH) e desligado ao fechar. E-04 concluída. SQL: nenhum. |
 | 1.13 | 21/11/2026 | Claude Code | E-05/S15: Templates refeitos a pedido do Daniel ("tira tudo que tem de preset… presets de vídeo e de capas… separar carrosséis, capas e presets… quero só o corte do vídeo"). Três abas: **Presets de vídeo** (347 efeitos recortados de 31 reels de referência, E-09 do Social-Midia), **Capas** e **Carrosséis**. Layout do animaqui: menu de categorias e de vídeos de referência com busca à esquerda, clipes no meio, detalhe à direita (clipe, "no vídeo original" no momento do efeito, pra pedir, fica bom em, precisa de, de onde veio) e barra de **montagem** para juntar efeitos e pedir "/montar … com <conteúdo>". O painel do Claude recolhe ao abrir a tela. Os efeitos antigos do motor (RF-28 a RF-31, palco ao vivo) saíram da tela; o código ficou. D-14 registrada. Testado: `typecheck` e `build` sem erro; prints do app com filtro por categoria e por referência, detalhe tocando, original pulando para o tempo do efeito, montagem com dois itens, aba Capas. SQL: nenhum. |
+| 1.14 | 21/11/2026 | Claude Code | E-05/S16: versão 1.2.0 e instalador `release/Estudio-Setup-1.2.0.exe`. Conferido no app empacotado: Templates abre com os 347 presets de vídeo. SQL: nenhum. |
 
 ---
 
@@ -127,18 +128,18 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.7 Entregáveis
 - Repositório `estudio-dg` (local, branch `main`).
-- App rodando com `npm start` e instalador `release/Estudio-Setup-1.1.0.exe` (`npm run instalador`).
+- App rodando com `npm start` e instalador `release/Estudio-Setup-1.2.0.exe` (`npm run instalador`).
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada (E-05/S15 concluída em 21/11/2026). Próximo: S16, instalador 1.2.0, depois de o Daniel olhar a tela nova.
+**Em andamento:** nada (E-05 concluída em 21/11/2026). Próximo: ajustes que o Daniel pedir ao usar a biblioteca nova.
 
 #### E-05 — Biblioteca de presets de vídeo, capas e carrosséis
 
 Pedido do Daniel em 21/11/2026: tirar os presets antigos (efeitos feitos com a cara dele) e organizar de forma sistemática. **Preset de vídeo = o corte do reel de referência mostrando o efeito**, com nome, como foi usado e o que pedir, para ele ver e pedir para montar ("um edit de carro com esse efeito, usando o banco de imagens"). Capas e carrosséis ficam separados. Quem extrai e corta é o Social-Midia (E-09 de lá: `scripts/referencias.py`, 31 vídeos de `Documents/Remotion`); o app só lê `biblioteca/presets/presets-video.json`.
 
 - [x] **S15 — Templates em três colunas (concluída 21/11/2026):** abas Presets de vídeo, Capas e Carrosséis; menu à esquerda (busca, categorias com contagem, vídeos de referência), grade de clipes tocando no hover, detalhe à direita, barra de montagem e skill `/montar` no Social-Midia.
-- [ ] **S16 — Instalador 1.2.0:** versão nova e `.exe` gerado de novo, depois do ok do Daniel na tela.
+- [x] **S16 — Instalador 1.2.0 (concluída 21/11/2026):** versão 1.2.0, `release/Estudio-Setup-1.2.0.exe` gerado e a tela conferida no app empacotado. Gerado já, sem esperar o ok, porque o Daniel pediu "imediatamente"; ajustes que ele pedir entram numa S17.
 
 #### E-04 — Palco ao vivo nos Templates e instalador 1.1.0
 
@@ -264,7 +265,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 |---|---|---|---|---|
 | RNF-01 | Segurança | Renderer isolado: `contextIsolation` ligado, `nodeIntegration` desligado, ponte só pelo `preload`, links abrem fora, sem navegação, CSP | `src/main/main.ts:32`, `src/preload/preload.ts`, `src/renderer/index.html:5` | Alta |
 | RNF-02 | Usabilidade | Visual por tokens (cor, fonte, espaço) num arquivo só, fontes embutidas (funciona offline) | `src/renderer/estilo/tokens.css` | Média |
-| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.1.0.exe` | Alta |
+| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.2.0.exe` | Alta |
 | RNF-04 | Compatibilidade | User-Agent sem acento e protocolo repassando só o Range, para o nome "Estúdio" não quebrar requisições | `src/main/main.ts:34`, `src/main/arquivos.ts:53` | Alta |
 
 ---
