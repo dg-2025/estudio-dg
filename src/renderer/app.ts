@@ -6,6 +6,7 @@ import { telaPerfil } from "./telas/perfil";
 import { telaPublicar } from "./telas/publicar";
 import { acoesGaleria, mostrarResultado, telaGaleria } from "./telas/galeria";
 import { telaTemplates } from "./telas/templates";
+import { filmesSoltar, telaFilmes } from "./telas/filmes";
 import { montarTerminal } from "./terminal";
 import { $, avisar, claude, ico } from "./util";
 
@@ -14,6 +15,7 @@ const TELAS: Tela[] = [
   { id: "inicio", nome: "Início", icone: "inicio", grupo: "", desc: "", render: (el) => telaInicio(el) },
   { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Tudo por dia ou em álbuns, como a galeria do celular. Adicione as suas fotos aqui.", render: telaGaleria },
   { id: "templates", nome: "Templates", icone: "presets", grupo: "Conteúdo", desc: "Os efeitos de vídeo tocando e os modelos de foto, prontos pra usar.", render: telaTemplates },
+  { id: "filmes", nome: "Filmes e Séries", icone: "filme", grupo: "Conteúdo", desc: "Solte um episódio e receba 3 partes em sequência com os ganchos mais fortes, na sua voz.", render: telaFilmes },
   { id: "biblioteca", nome: "Banco de imagens", icone: "busca", grupo: "Conteúdo", desc: "Fotos e vídeos livres do Pixabay, direto pros álbuns da galeria.", render: telaBiblioteca },
   { id: "perfil", nome: "Perfil", icone: "perfil", grupo: "Redes", desc: "O seu Instagram nas cores do estúdio: veja a grade do portfólio antes de postar.", render: telaPerfil },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
@@ -72,7 +74,7 @@ $("nav").querySelectorAll<HTMLElement>(".nav-item").forEach((b) => b.addEventLis
 
 // galeria ao vivo: o Claude renderizou algo → atualiza a tela aberta ou marca o menu
 window.estudio.galeria.aoMudar(() => {
-  if (telaAtual === "galeria" || telaAtual === "templates") ir(telaAtual);
+  if (telaAtual === "galeria" || telaAtual === "templates" || telaAtual === "filmes") ir(telaAtual);
   else document.querySelector('.nav-item[data-id="galeria"]')?.classList.add("novidade");
 });
 
@@ -172,8 +174,9 @@ window.addEventListener("dragenter", (e) => {
   profundidade++;
   // na galeria, soltar guarda nas suas fotos; no resto do app, manda pro Claude
   const naGaleria = telaAtual === "galeria";
-  $("soltar").querySelector("h2")!.textContent = naGaleria ? "Solta pra guardar nas suas fotos" : "Solta pra mandar pro Claude";
-  $("soltar").querySelector("p")!.textContent = naGaleria ? "Vai pra pasta fotos minhas. HEIC do iPhone vira JPG sozinho" : "A imagem vai pra conversa e você completa a mensagem";
+  const emFilmes = telaAtual === "filmes";
+  $("soltar").querySelector("h2")!.textContent = emFilmes ? "Solta o episódio" : naGaleria ? "Solta pra guardar nas suas fotos" : "Solta pra mandar pro Claude";
+  $("soltar").querySelector("p")!.textContent = emFilmes ? "Depois é só conferir série, temporada e episódio" : naGaleria ? "Vai pra pasta fotos minhas. HEIC do iPhone vira JPG sozinho" : "A imagem vai pra conversa e você completa a mensagem";
   $("soltar").classList.add("visivel");
 });
 window.addEventListener("dragleave", () => {
@@ -186,7 +189,8 @@ window.addEventListener("drop", (e) => {
   profundidade = 0;
   $("soltar").classList.remove("visivel");
   const arquivos = Array.from(e.dataTransfer?.files ?? []);
-  if (telaAtual === "galeria" && arquivos.length) {
+  if (telaAtual === "filmes" && arquivos.length) filmesSoltar(arquivos);
+  else if (telaAtual === "galeria" && arquivos.length) {
     avisar("Guardando nas suas fotos…");
     window.estudio.galeria.adicionarArquivos(arquivos).then((r) => mostrarResultado(r, $("conteudo")));
   } else anexar(arquivos);

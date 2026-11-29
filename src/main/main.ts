@@ -16,6 +16,7 @@ import { conta, iniciarRodada, publicar } from "./meta";
 import { lerPerfil, type Perfil, salvarPerfil } from "./perfil";
 import { desligarPalco, ligarPalco } from "./palco";
 import { listarEfeitos, listarPresets, listarPresetsVideo } from "./presets";
+import { ehVideo, listarCortes, palpiteEpisodio } from "./cortes";
 import { abrirTerminal, type Sessao } from "./terminal";
 
 let janela: BrowserWindow | null = null;
@@ -127,6 +128,16 @@ ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
   if (abs) shell.showItemInFolder(abs);
 });
 ipcMain.handle("arquivo:absoluto", (_e, rel: string) => resolverDentro(rel));
+
+// ---- filmes e séries (RF-140 a RF-144)
+ipcMain.handle("cortes:listar", () => listarCortes());
+ipcMain.handle("cortes:palpite", (_e, caminho: string) => (ehVideo(String(caminho)) ? { caminho: String(caminho), ...palpiteEpisodio(String(caminho)) } : null));
+ipcMain.handle("cortes:escolher", async () => {
+  if (!janela) return null;
+  const r = await dialog.showOpenDialog(janela, { title: "Episódio para cortar", properties: ["openFile"], filters: [{ name: "Vídeos", extensions: ["mp4", "mkv", "avi", "mov", "m4v", "webm"] }] });
+  const c = r.canceled ? null : r.filePaths[0];
+  return c && ehVideo(c) ? { caminho: c, ...palpiteEpisodio(c) } : null;
+});
 
 // ---- biblioteca, banco do Pixabay e serviços (RF-40 a RF-44)
 ipcMain.handle("biblioteca:listar", () => listarBiblioteca());

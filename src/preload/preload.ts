@@ -9,9 +9,11 @@ import type { Perfil } from "../main/perfil";
 import type { StatusPalco } from "../main/palco";
 import type { Efeito, Preset, PresetVideo } from "../main/presets";
 import type { Status } from "../main/servicos";
+import type { EpisodioCorte } from "../main/cortes";
 
-export type { Agenda, Efeito, PresetVideo, StatusPalco, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
+export type { EpisodioCorte, Agenda, Efeito, PresetVideo, StatusPalco, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
 
+export type PalpiteEpisodio = { caminho: string; serie: string; temporada: number; episodio: number };
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
 
 const api = {
@@ -53,6 +55,11 @@ const api = {
   efeitos: { listar: () => ipcRenderer.invoke("efeitos:listar") as Promise<Efeito[]> },
   presetsVideo: { listar: () => ipcRenderer.invoke("presets:video") as Promise<PresetVideo[]> },
   palco: { ligar: () => ipcRenderer.invoke("palco:ligar") as Promise<StatusPalco> },
+  cortes: {
+    listar: () => ipcRenderer.invoke("cortes:listar") as Promise<EpisodioCorte[]>,
+    palpite: (f: File) => ipcRenderer.invoke("cortes:palpite", webUtils.getPathForFile(f)) as Promise<PalpiteEpisodio | null>,
+    escolher: () => ipcRenderer.invoke("cortes:escolher") as Promise<PalpiteEpisodio | null>,
+  },
   biblioteca: { listar: () => ipcRenderer.invoke("biblioteca:listar") as Promise<Secao[]> },
   pixabay: {
     temChave: () => ipcRenderer.invoke("pixabay:temChave") as Promise<boolean>,

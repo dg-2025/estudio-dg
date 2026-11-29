@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.14 |
-| **Data** | 20/11/2026 |
+| **Versão do documento** | 1.16 |
+| **Data** | 29/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
 | **Aprovado por** | Daniel ("pode começar", 15/11/2026) |
@@ -27,6 +27,8 @@
 | 1.12 | 20/11/2026 | Claude Code | E-04/S14: versão 1.1.0 e instalador `release/Estudio-Setup-1.1.0.exe` gerado de novo. Conferido no app empacotado (`release/win-unpacked`): Templates abrindo o holofote no palco ao vivo, com o servidor ligado pelo próprio app (sem Node no PATH) e desligado ao fechar. E-04 concluída. SQL: nenhum. |
 | 1.13 | 21/11/2026 | Claude Code | E-05/S15: Templates refeitos a pedido do Daniel ("tira tudo que tem de preset… presets de vídeo e de capas… separar carrosséis, capas e presets… quero só o corte do vídeo"). Três abas: **Presets de vídeo** (347 efeitos recortados de 31 reels de referência, E-09 do Social-Midia), **Capas** e **Carrosséis**. Layout do animaqui: menu de categorias e de vídeos de referência com busca à esquerda, clipes no meio, detalhe à direita (clipe, "no vídeo original" no momento do efeito, pra pedir, fica bom em, precisa de, de onde veio) e barra de **montagem** para juntar efeitos e pedir "/montar … com <conteúdo>". O painel do Claude recolhe ao abrir a tela. Os efeitos antigos do motor (RF-28 a RF-31, palco ao vivo) saíram da tela; o código ficou. D-14 registrada. Testado: `typecheck` e `build` sem erro; prints do app com filtro por categoria e por referência, detalhe tocando, original pulando para o tempo do efeito, montagem com dois itens, aba Capas. SQL: nenhum. |
 | 1.14 | 21/11/2026 | Claude Code | E-05/S16: versão 1.2.0 e instalador `release/Estudio-Setup-1.2.0.exe`. Conferido no app empacotado: Templates abre com os 347 presets de vídeo. SQL: nenhum. |
+| 1.16 | 29/11/2026 | Claude Code | E-06/S17 a S21: motor de cortes no Social-Midia (E-11 de lá: `cortes.py`, composição `corte-serie`, skill `/cortes`) e menu **Filmes e Séries** (RF-140 a RF-144, RN-17): soltar ou escolher o episódio, série/temporada/episódio adivinhados pelo nome, **Fazer cortes** manda o `/cortes` pro terminal, partes em ordem com Ver, Pedir ajuste e Agendar. Piloto Rick and Morty T9E01: 3 partes de 65, 69 e 82 s. Achado no teste: buscar quadro a quadro com `-ss` saía ~8 s fora no episódio (stream começa em 22 s); a folha passou a sair do mesmo corte do clipe. Versão 1.3.0 e `release/Estudio-Setup-1.3.0.exe`. Testado: `typecheck` e `build` sem erro; CT-140 e CT-143 (ver) com print do app empacotado; quadros conferidos nas 3 partes (janela, tela cheia, destaque, congelado). CT-141, CT-142 e o Pedir ajuste/Agendar do CT-143 ficam para o teste manual do Daniel. SQL: nenhum. |
+| 1.15 | 29/11/2026 | Claude Code | E-06 em conversa: painel Filmes e Séries para contas de engajamento. Decisões D-15 a D-22, pendências P-04 a P-07 (postagem, contas e curiosidades para depois) e sprints S17 a S21 propostas na 2.8. Sem código. SQL: nenhum. |
 
 ---
 
@@ -59,6 +61,7 @@ Como ler os IDs:
 | RF-40 a RF-59 | Biblioteca, banco de imagens e Voicebox (S03) |
 | RF-60 a RF-79 | Agenda (S04) |
 | RF-80 a RF-99 | Publicação na Meta (S05) |
+| RF-140 a RF-149 | Filmes e Séries (E-06) |
 
 ### 1.2 Descrição resumida do sistema
 Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramenta de social media, tudo o que existe no projeto Social-Midia: o que já foi feito (capas, carrosséis, reels), os presets visuais, a biblioteca de fotos e o banco de imagens, a agenda de postagens e um terminal com o Claude Code, que é quem cria o conteúdo.
@@ -107,6 +110,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Miniatura de vídeo, editor sem travar e animações (RF-100 a RF-103).
 - Galeria estilo celular com Fotos por dia, Álbuns e Adicionar fotos (RF-120 a RF-124).
 - Perfil com a cara do Instagram para montar o portfólio (RF-130 a RF-133).
+- Filmes e Séries: episódio vira 3 partes em sequência pelo `/cortes` do Social-Midia (RF-140 a RF-144).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -128,11 +132,49 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.7 Entregáveis
 - Repositório `estudio-dg` (local, branch `main`).
-- App rodando com `npm start` e instalador `release/Estudio-Setup-1.2.0.exe` (`npm run instalador`).
+- App rodando com `npm start` e instalador `release/Estudio-Setup-1.3.0.exe` (`npm run instalador`).
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada (E-05 concluída em 21/11/2026). Próximo: ajustes que o Daniel pedir ao usar a biblioteca nova.
+**Em andamento:** nada (E-06 concluída em 29/11/2026). Próximo: P-04 a P-07 quando o Daniel quiser (postagem automática, várias contas, curiosidades, estética).
+
+#### E-06 — Painel Filmes e Séries (contas de engajamento) — Concluída em 29/11/2026
+
+Pedido do Daniel em 29/11/2026: levar para dentro do estúdio a ideia da antiga `central-de-cortes` (Python + Groq, abandonada), num painel separado de **Filmes e Séries**, para alimentar contas só de engajamento, sem mostrar o rosto. Papéis das contas (informado pelo Daniel): a **conta de cortes** é o treino, para criar o hábito de postar todo dia, sem querer competir com as contas gigantes; a **conta de curiosidades sobre filmes e séries** é a aposta, porque o nicho está chegando agora e o conteúdo é dele. O código da `central-de-cortes` não é reaproveitado.
+
+Assuntos: 1. Escolha dos momentos (fechado) · 2. Formato (fechado) · 3. Identidade visual (legenda fechada; estética depois) · 4. Fluxo de uso (fechado) · 5. Postagem (em conversa) · 6. Várias contas · 7. Curiosidades.
+
+Decisões:
+
+| ID | Decisão |
+|---|---|
+| D-15 | Quem escolhe os momentos, escreve a narração e monta os cortes é o Claude Code no terminal do estúdio. Nada de Groq nem de outra API de IA. Transcrição com o Whisper local, voz pelo Voicebox. |
+| D-16 | Cada episódio vira **3 partes em sequência**, feitas de 3 momentos fortes em ordem (os ganchos que dão vontade de ver a série), pulando o que é morno. Cada parte termina no auge e chama a próxima no perfil. |
+| D-17 | Narração curta na voz do Daniel (Voicebox) no começo de cada parte, dando o contexto e ligando uma parte à outra. |
+| D-18 | Duração de 60 a 90 s por parte, na velocidade normal (sem acelerar), cortando quando a cena chega no auge, não num tempo fixo. |
+| D-19 | Vertical com a cena numa janela no meio, faixa de cima (série e "PARTE N") e faixa de baixo (legenda) nas cores da conta. Assinatura: a janela cresce até virar tela cheia nos momentos fortes, com a câmera indo ao rosto ou ao detalhe; a câmera nunca fica parada; congela no gancho final com zoom, a voz do Daniel e "PARTE N+1 no perfil"; destaque (círculo) no detalhe que passa batido. Onde e quando focar é decidido pelo Claude olhando os quadros, não por rastreador automático. Movimento feito no Remotion do Social-Midia. |
+| D-20 | Episódios **dublados em português**. |
+| D-21 | Legenda cinética do estúdio: 2 ou 3 palavras por vez, a palavra falada acesa na cor da conta, na faixa de baixo (por cima da cena, com sombra, quando ela está em tela cheia); a narração do Daniel com cor ou estilo diferente. Estética geral da conta fica para depois. |
+| D-22 | Fluxo: no painel Filmes e Séries o Daniel arrasta o episódio e marca série, temporada e episódio; **Fazer cortes** começa `/cortes <episódio>` no terminal; as 3 partes aparecem em ordem com **Ver**, **Pedir ajuste** e **Agendar**. |
+
+Pendências:
+
+| ID | Pendência | Bloqueia |
+|---|---|---|
+| P-04 | Postagem automática: fora da E-06 por enquanto (Daniel, 29/11/2026: "esquece postagem automática, vamos focar só no motor"). Em conversa: Instagram pela API da Meta; TikTok e Shorts com **Baixar pra postar**. | Evolução futura |
+| P-05 | Várias contas (perfil, agenda e Meta por conta). | Evolução futura |
+| P-06 | Conta de curiosidades: formato e motores. | Evolução futura |
+| P-07 | Estética das contas (cores, fontes, nome). Até lá, cores provisórias. | Visual final, não o motor |
+
+Sprints (aprovadas pelo Daniel em 29/11/2026: "começa até terminar"; todas concluídas). O motor mora no Social-Midia (E-11 de lá); o estúdio só ganha o painel:
+
+| Sprint | O que entrega | Pronto quando |
+|---|---|---|
+| ✅ S17 — Preparar o episódio (Social-Midia) | `/cortes <episódio>` cria `projetos/<data>_<série>-tXeY/`, transcreve com o Whisper local (tempo por palavra), marca as trocas de cena (ffmpeg) e tira quadros de cada cena para o Claude olhar | Rick and Morty T9E01 com transcrição, cenas e quadros na pasta |
+| ✅ S18 — Composição da parte (Social-Midia) | Composição Remotion `CorteSerie`: janela com faixas, legenda cinética, câmera em movimento por pontos-chave, janela virando tela cheia, destaque no detalhe, congelamento final com "PARTE N+1 no perfil" | Uma parte de teste renderizada com um roteiro escrito à mão |
+| ✅ S19 — Motor completo (Social-Midia) | O Claude escolhe os 3 momentos, escreve a narração, gera a voz no Voicebox (tom `constante`), monta o roteiro de câmera e renderiza as 3 partes em `3-final/`; pedido de ajuste refaz só a parte pedida | As 3 partes do T9E01 prontas e conferidas pelo Daniel |
+| ✅ S20 — Painel Filmes e Séries (estúdio) | Item novo no menu: arrastar o episódio, marcar série, temporada e episódio, **Fazer cortes** (começa `/cortes` no terminal), lista por episódio com as 3 partes em ordem, **Ver**, **Pedir ajuste** e **Agendar** (agenda que já existe) | `typecheck`, `build` e o T9E01 aparecendo no painel |
+| ✅ S21 — Validação e instalador 1.3.0 | Episódio novo do começo ao fim pelo app empacotado; `.exe` gerado | Fluxo completo no app instalado |
 
 #### E-05 — Biblioteca de presets de vídeo, capas e carrosséis
 
@@ -230,6 +272,11 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RF-131 | Grade do perfil com os posts da agenda (publicados e agendados), 3:4, do mais novo pro mais antigo; abas Posts, Reels e Planejados (com rascunhos opcionais) | Alta | `src/renderer/telas/perfil.ts:27` | Implementado |
 | RF-132 | Editar perfil: foto entre as do Daniel, nome, usuário, bio (até 150), link, seguidores e seguindo, gravados em `agenda/perfil.json` | Média | `src/renderer/telas/perfil.ts:101`, `src/main/perfil.ts:30` | Implementado |
 | RF-133 | Registrar post já publicado (destaque Já postei) e clicar num post da grade para editar | Média | `src/renderer/telas/perfil.ts:90` | Implementado |
+| RF-140 | Menu **Filmes e Séries**: lista os projetos `projetos/*_cortes-*` do Social-Midia agrupados por série, com a etapa de cada episódio (preparando, escolhendo os momentos, roteiro pronto, renderizando, pronto) | Alta | `src/main/cortes.ts:30`, `src/renderer/telas/filmes.ts:29` | Implementado |
+| RF-141 | Soltar o episódio na tela (ou **Escolher episódio**) abre o formulário com série, temporada e episódio adivinhados pelo nome do arquivo e das pastas | Alta | `src/renderer/telas/filmes.ts:20`, `src/main/cortes.ts:66` | Implementado |
+| RF-142 | **Fazer cortes** começa `/cortes "<episódio>" --serie … --temporada … --episodio …` no terminal (com Enter); **Continuar** retoma um episódio parado | Alta | `src/renderer/telas/filmes.ts:55` | Implementado |
+| RF-143 | As partes de cada episódio em ordem (9:16, quadro do vídeo, toca no hover); **Ver** abre o visualizador com Agendar | Alta | `src/renderer/telas/filmes.ts:115` | Implementado |
+| RF-144 | **Pedir ajuste** começa `/cortes ajuste <projeto> parte N: ` no terminal (sem Enter); **Agendar** abre o editor da agenda com a parte como reel | Média | `src/renderer/telas/filmes.ts:71` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -265,7 +312,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 |---|---|---|---|---|
 | RNF-01 | Segurança | Renderer isolado: `contextIsolation` ligado, `nodeIntegration` desligado, ponte só pelo `preload`, links abrem fora, sem navegação, CSP | `src/main/main.ts:32`, `src/preload/preload.ts`, `src/renderer/index.html:5` | Alta |
 | RNF-02 | Usabilidade | Visual por tokens (cor, fonte, espaço) num arquivo só, fontes embutidas (funciona offline) | `src/renderer/estilo/tokens.css` | Média |
-| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.2.0.exe` | Alta |
+| RNF-03 | Portabilidade (instalabilidade) | Instalador NSIS por usuário, escolhe a pasta, atalhos na área de trabalho e no Iniciar; node-pty fora do asar | `package.json` (build), `release/Estudio-Setup-1.3.0.exe` | Alta |
 | RNF-04 | Compatibilidade | User-Agent sem acento e protocolo repassando só o Range, para o nome "Estúdio" não quebrar requisições | `src/main/main.ts:34`, `src/main/arquivos.ts:53` | Alta |
 
 ---
@@ -291,6 +338,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RN-13 | Com "reduzir movimento" ligado no Windows, as animações ficam instantâneas (`src/renderer/estilo/app.css`) | RF-102 |
 | RN-14 | Adicionar fotos nunca apaga nem move a origem; HEIC original fica junto do JPG; nome repetido ganha sufixo (`src/main/importar.ts:44`) | RF-122, RF-123 |
 | RN-15 | Soltar arquivo com a galeria aberta guarda nas suas fotos; em qualquer outra tela manda pro Claude (`src/renderer/app.ts:171`) | RF-122, RF-03 |
+| RN-17 | Soltar arquivo com Filmes e Séries aberto vira episódio para cortar (não vai pro Claude nem pras fotos); o app não copia nem move o episódio, quem cria o projeto é o `/cortes` (`src/renderer/app.ts`) | RF-141 |
 | RN-16 | Perfil só grava usuário válido do Instagram (letras, números, ponto e _ até 30), bio até 150 e foto de dentro do Social-Midia (`src/main/perfil.ts:30`) | RF-132 |
 
 ---
@@ -317,6 +365,7 @@ Decisões (E-01, aprovadas pelo Daniel em 15/11/2026):
 | D-11 | Perfil: prévia da grade com o que está na agenda (publicado e agendado), dados do perfil em `agenda/perfil.json` (o Claude também edita); dá para registrar um post já publicado na mão. |
 | D-12 | Templates sem React no app: o Remotion do Social-Midia gera um loop MP4 curto por efeito (`amostras-efeitos.py`, E-07 de lá) e o app só mostra os arquivos, como faz com os reels. Palco ao vivo com ajustes fica para depois (Ideias soltas). |
 | D-13 | Palco ao vivo fora do app: a página com o `<Player>` mora no motor (`reels-vlog/palco`, Vite) e o app só a mostra num iframe de `127.0.0.1:4317` (CSP `frame-src` só para esse endereço; mensagens aceitas só dessa origem). O app liga o servidor com o próprio Electron (`ELECTRON_RUN_AS_NODE`), aproveita se já estiver ligado e desliga ao fechar. Os ajustes vêm dos props de exemplo do `catalogo-efeitos.json`, sem schema escrito à mão. O fundo do palco não usa `backdrop-filter` (escondia o iframe) e o iframe tem `allow="autoplay"` (o vídeo base tem som). |
+| D-23 | Filmes e Séries só lê: o app não copia o episódio nem cria projeto; manda `/cortes` pro terminal e lista `projetos/*_cortes-*` (episodio.json, roteiro.json, `3-final/parte-N.mp4`). Atualiza sozinho pelo mesmo aviso da galeria quando uma parte sai em `3-final/`. |
 | D-14 | Preset de vídeo é o **corte do reel de referência**, não um render do motor (pedido do Daniel em 21/11/2026). O Social-Midia corta e cataloga (`referencias.py`, um `efeitos.json` por vídeo escrito olhando os quadros); o app só lê o JSON e os clipes. Montar vira pedido para a skill `/montar`, que recria o efeito em Remotion com o conteúdo escolhido. Os efeitos antigos e o palco ao vivo saíram da tela, mas o código ficou (`palco.ts`, `listarEfeitos`), para voltar se o Daniel quiser. |
 
 ### 6.2 Diagrama de arquitetura (Macro)
@@ -346,10 +395,10 @@ flowchart TD
 /release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), palco.ts (servidor do palco ao vivo), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts
+  /main             processo principal: main.ts (janela, IPC), palco.ts (servidor do palco ao vivo), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts, cortes.ts (Filmes e Séries)
   /preload          preload.ts (ponte com lista fechada de funções)
   /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, palco.ts (palco ao vivo e ajustes), globais.d.ts
-    /telas          galeria.ts, templates.ts, biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
+    /telas          galeria.ts, templates.ts, filmes.ts (Filmes e Séries), biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -411,6 +460,10 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-131 | RF-131 | Planejados | Agendar um post e abrir a aba Planejados | Post com o relógio e a data |
 | CT-132 | RF-132, RN-16 | Editar perfil | Editar, trocar a foto, bio com 151 caracteres | Avisa o limite; com 150 salva |
 | CT-133 | RF-133 | Já postei | Destaque Já postei, escolher o reel, salvar | Entra na grade como publicado |
+| CT-140 | RF-140 | Lista de episódios | Menu Filmes e Séries | Rick and Morty, T9 · Episódio 1, com a etapa e as 3 partes |
+| CT-141 | RF-141, RN-17 | Soltar episódio | Arrastar `Ep-01.mp4` de `rick-and-morty/temporada-9/` | Formulário com Rick and Morty, 9 e 1 |
+| CT-142 | RF-142 | Fazer cortes | Formulário > Fazer cortes | Terminal recebe o `/cortes` com Enter |
+| CT-143 | RF-143, RF-144 | Partes prontas | Ver, Pedir ajuste e Agendar numa parte | Visualizador toca; terminal recebe o ajuste; editor abre como reel |
 
 ---
 
@@ -489,6 +542,11 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-131 | Grade do perfil | CT-130, CT-131 | `src/renderer/telas/perfil.ts:27` | Implementado |
 | RF-132 | Editar perfil | CT-132 | `src/renderer/telas/perfil.ts:101` | Implementado |
 | RF-133 | Já postei | CT-133 | `src/renderer/telas/perfil.ts:90` | Implementado |
+| RF-140 | Lista de episódios | CT-140 | `src/main/cortes.ts:30` | Implementado |
+| RF-141 | Soltar episódio | CT-141 | `src/renderer/telas/filmes.ts:20` | Implementado |
+| RF-142 | Fazer cortes | CT-142 | `src/renderer/telas/filmes.ts:55` | Implementado |
+| RF-143 | Partes em ordem | CT-143 | `src/renderer/telas/filmes.ts:115` | Implementado |
+| RF-144 | Ajuste e agendar | CT-143 | `src/renderer/telas/filmes.ts:71` | Implementado |
 | RN-16 | Validação do perfil | CT-132 | `src/main/perfil.ts:30` | Implementado |
 
 ---
