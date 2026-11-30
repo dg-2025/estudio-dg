@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.17 |
+| **Versão do documento** | 1.18 |
 | **Data** | 30/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
@@ -29,6 +29,7 @@
 | 1.14 | 21/11/2026 | Claude Code | E-05/S16: versão 1.2.0 e instalador `release/Estudio-Setup-1.2.0.exe`. Conferido no app empacotado: Templates abre com os 347 presets de vídeo. SQL: nenhum. |
 | 1.16 | 29/11/2026 | Claude Code | E-06/S17 a S21: motor de cortes no Social-Midia (E-11 de lá: `cortes.py`, composição `corte-serie`, skill `/cortes`) e menu **Filmes e Séries** (RF-140 a RF-144, RN-17): soltar ou escolher o episódio, série/temporada/episódio adivinhados pelo nome, **Fazer cortes** manda o `/cortes` pro terminal, partes em ordem com Ver, Pedir ajuste e Agendar. Piloto Rick and Morty T9E01: 3 partes de 65, 69 e 82 s. Achado no teste: buscar quadro a quadro com `-ss` saía ~8 s fora no episódio (stream começa em 22 s); a folha passou a sair do mesmo corte do clipe. Versão 1.3.0 e `release/Estudio-Setup-1.3.0.exe`. Testado: `typecheck` e `build` sem erro; CT-140 e CT-143 (ver) com print do app empacotado; quadros conferidos nas 3 partes (janela, tela cheia, destaque, congelado). CT-141, CT-142 e o Pedir ajuste/Agendar do CT-143 ficam para o teste manual do Daniel. SQL: nenhum. |
 | 1.17 | 30/11/2026 | Claude Code | E-07/S22 a S26: tudo organizado por conta. No Social-Midia (E-12 de lá) `projetos/` virou `contas/<conta>/` com `conta.json`, cortes em `<série>/temporada-NN/episodio-NN/` e `3-final/` só com o que vai pro ar. No app: menu **Contas** (uma por pasta, com a cor e quantos prontos), tela da conta com as pastas de verdade e o status de cada peça (fazendo, pronto, agendado, postado, pela agenda), **Pedir conteúdo**, **Pedir ajuste/Continuar**, **Mover pra uma conta** (Sem conta) e **Nova conta**; Início com as contas; Galeria com álbuns por conta; Filmes e Séries lê das contas e escolhe a conta; Templates agrupados por vídeo de referência (efeitos em ordem, **Ver o vídeo inteiro**, **Pedir um vídeo nesse estilo**, **Copiar pedido**). Versão 1.4.0 e `release/Estudio-Setup-1.4.0.exe`. Testado: `typecheck` e `build` sem erro; CT-150 a CT-155 com print automático. SQL: nenhum. |
+| 1.18 | 30/11/2026 | Claude Code | `README.md` com a apresentação do app (telas, arquitetura, como rodar, variáveis só pelo nome) e repositório privado no GitHub (`dg-2025/estudio-dg`). Sem mudança de código. SQL: nenhum. |
 | 1.15 | 29/11/2026 | Claude Code | E-06 em conversa: painel Filmes e Séries para contas de engajamento. Decisões D-15 a D-22, pendências P-04 a P-07 (postagem, contas e curiosidades para depois) e sprints S17 a S21 propostas na 2.8. Sem código. SQL: nenhum. |
 
 ---
