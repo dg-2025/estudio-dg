@@ -1,13 +1,16 @@
-// Filmes e Séries (RF-140 a RF-144, E-06): lê os projetos de corte do Social-Midia (projetos/*_cortes-*).
+// Filmes e Séries (RF-140 a RF-144, E-06): lê os episódios cortados nas contas do Social-Midia
+// (contas/<conta>/<série>/temporada-NN/episodio-NN/, E-07): todo projeto com 1-brutos/episodio.json.
 // Quem prepara, escolhe os momentos e renderiza é o Claude Code com a skill /cortes; o app só lê e mostra.
 import fs from "node:fs";
 import path from "node:path";
 import { lerConfig } from "./config";
+import { listarContas, projetosDe } from "./contas";
 
 export type Etapa = "preparando" | "pronto-para-escolher" | "roteiro" | "renderizando" | "pronto";
 export type ParteCorte = { n: number; rel: string | null; duracao?: number };
 export type EpisodioCorte = {
-  pasta: string;
+  pasta: string; // caminho relativo ao Social-Midia (vai nos pedidos /cortes)
+  conta: string;
   id: string;
   serie: string;
   temporada: number;
@@ -29,16 +32,10 @@ const lerJson = <T>(p: string): T | null => {
 
 export function listarCortes(): EpisodioCorte[] {
   const raiz = lerConfig().pastaSocialMidia;
-  const base = path.join(raiz, "projetos");
-  let pastas: string[] = [];
-  try {
-    pastas = fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory() && /_cortes-/.test(e.name)).map((e) => e.name);
-  } catch {
-    return [];
-  }
+  const pastas = listarContas().flatMap((c) => projetosDe(c.filhos).map((p) => ({ rel: p.rel, conta: c.nome })));
   const saida: EpisodioCorte[] = [];
-  for (const p of pastas) {
-    const dir = path.join(base, p);
+  for (const { rel: p, conta } of pastas) {
+    const dir = path.join(raiz, p);
     const info = lerJson<{ id: string; serie: string; temporada: number; episodio: number; titulo?: string }>(path.join(dir, "1-brutos", "episodio.json"));
     if (!info) continue;
     const roteiro = lerJson<{ partes?: unknown[] }>(path.join(dir, "2-trabalho", "roteiro.json"));
@@ -57,7 +54,7 @@ export function listarCortes(): EpisodioCorte[] {
     } catch {
       /* sem data */
     }
-    saida.push({ pasta: p, id: info.id, serie: info.serie, temporada: info.temporada, episodio: info.episodio, titulo: info.titulo ?? "", etapa, partes, data });
+    saida.push({ pasta: p, conta, id: info.id, serie: info.serie, temporada: info.temporada, episodio: info.episodio, titulo: info.titulo ?? "", etapa, partes, data });
   }
   return saida.sort((a, b) => a.serie.localeCompare(b.serie) || b.temporada - a.temporada || b.episodio - a.episodio);
 }

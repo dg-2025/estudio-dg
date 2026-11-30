@@ -10,8 +10,9 @@ import type { StatusPalco } from "../main/palco";
 import type { Efeito, Preset, PresetVideo } from "../main/presets";
 import type { Status } from "../main/servicos";
 import type { EpisodioCorte } from "../main/cortes";
+import type { Conta, Nodo, NovaConta, Peca, ProjetoConta, StatusPeca } from "../main/contas";
 
-export type { EpisodioCorte, Agenda, Efeito, PresetVideo, StatusPalco, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
+export type { Conta, Nodo, NovaConta, Peca, ProjetoConta, StatusPeca, EpisodioCorte, Agenda, Efeito, PresetVideo, StatusPalco, Item, Perfil, Post, Preset, Projeto, Resultado, Secao, Status };
 
 export type PalpiteEpisodio = { caminho: string; serie: string; temporada: number; episodio: number };
 export type InfoPasta = { pastaSocialMidia: string; existe: boolean };
@@ -50,6 +51,10 @@ const api = {
       ipcRenderer.on("galeria:mudou", h);
       return () => ipcRenderer.removeListener("galeria:mudou", h);
     },
+  },
+  contas: {
+    listar: () => ipcRenderer.invoke("contas:listar") as Promise<Conta[]>,
+    criar: (n: NovaConta) => ipcRenderer.invoke("contas:criar", n) as Promise<{ ok: true; id: string } | { ok: false; erros: string[] }>,
   },
   presets: { listar: () => ipcRenderer.invoke("presets:listar") as Promise<Preset[]> },
   efeitos: { listar: () => ipcRenderer.invoke("efeitos:listar") as Promise<Efeito[]> },

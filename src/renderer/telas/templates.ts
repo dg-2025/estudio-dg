@@ -31,7 +31,7 @@ const CONTEUDOS = ["fotos do banco de imagens", "um vídeo meu", "fotos minhas",
 
 // estado que sobrevive à troca de tela
 let aba: Aba = "video";
-let filtro = "tudo"; // "tudo" | "cat:<categoria>" | "ref:<rNN>" | "grupo:<nome>"
+let filtro = "videos"; // "videos" (agrupado por vídeo) | "tudo" | "cat:<categoria>" | "ref:<rNN>" | "grupo:<nome>"
 let busca = "";
 let escolhido: string | null = null;
 let verOriginal = false;
@@ -65,7 +65,7 @@ export async function telaTemplates(el: HTMLElement) {
   // ---------- filtros
   const termo = () => busca.trim().toLocaleLowerCase("pt-BR");
   const casaVideo = (v: PresetVideo) =>
-    (filtro === "tudo" || filtro === `cat:${v.categoria}` || filtro === `ref:${v.referencia}`) &&
+    (filtro === "tudo" || filtro === "videos" || filtro === `cat:${v.categoria}` || filtro === `ref:${v.referencia}`) &&
     (!termo() || `${v.nome} ${v.descricao} ${v.usar_em.join(" ")} ${v.video_ref} ${v.nicho}`.toLocaleLowerCase("pt-BR").includes(termo()));
   const grupoCarrossel = (p: Preset) => (p.grupo === "Carrosséis em camadas" ? "Em camadas" : "Simples");
   const casaModelo = (p: Preset) =>
@@ -82,12 +82,14 @@ export async function telaTemplates(el: HTMLElement) {
       const cats = Object.keys(CATEGORIAS)
         .map((c) => [c, videos.filter((v) => v.categoria === c).length] as const)
         .filter(([, n]) => n);
+      // primeiro por vídeo (os efeitos de um mesmo reel juntos, na ordem em que aparecem), depois por tipo
       corpo =
-        `<p class="tpl-rotulo">Efeitos</p>` +
-        itemMenu("tudo", "Tudo", videos.length) +
-        cats.map(([c, n]) => itemMenu(`cat:${c}`, CATEGORIAS[c], n)).join("") +
-        `<p class="tpl-rotulo">Vídeos de referência</p>` +
-        refs.map((r) => itemMenu(`ref:${r.referencia}`, r.video_ref, videos.filter((v) => v.referencia === r.referencia).length, r.nicho)).join("");
+        `<p class="tpl-rotulo">Por vídeo de referência</p>` +
+        itemMenu("videos", "Todos os vídeos", refs.length) +
+        refs.map((r) => itemMenu(`ref:${r.referencia}`, r.video_ref, videos.filter((v) => v.referencia === r.referencia).length, r.nicho)).join("") +
+        `<p class="tpl-rotulo">Por tipo de efeito</p>` +
+        itemMenu("tudo", "Todos os efeitos", videos.length) +
+        cats.map(([c, n]) => itemMenu(`cat:${c}`, CATEGORIAS[c], n)).join("");
     } else {
       const lista = modelosDaAba();
       corpo = `<p class="tpl-rotulo">${aba === "capas" ? "Capas e posts" : "Carrosséis"}</p>` + itemMenu("tudo", "Tudo", lista.length);
@@ -117,14 +119,41 @@ export async function telaTemplates(el: HTMLElement) {
     if (filtro.startsWith("cat:")) return CATEGORIAS[filtro.slice(4)] ?? filtro.slice(4);
     if (filtro.startsWith("ref:")) return refs.find((r) => r.referencia === filtro.slice(4))?.video_ref ?? "";
     if (filtro.startsWith("grupo:")) return filtro.slice(6);
+    if (filtro === "videos") return "Vídeos de referência";
     return aba === "video" ? "Todos os efeitos" : aba === "capas" ? "Todas as capas" : "Todos os carrosséis";
   };
+
+  // um vídeo de referência: cabeçalho (ver inteiro, pedir no estilo, copiar) + os efeitos dele em ordem
+  const acoesRef = (r: PresetVideo) => `
+    <div class="tpl-ref-acoes">
+      <button class="botao" data-ver-ref="${esc(r.referencia)}">${ico("play", 13)}Ver o vídeo inteiro</button>
+      <button class="botao" data-copiar-ref="${esc(r.referencia)}" title="Copia o pedido pra colar onde quiser">${ico("pilha", 15)}Copiar pedido</button>
+      <button class="botao principal" data-pedir-ref="${esc(r.referencia)}">${ico("claude", 15)}Pedir um vídeo nesse estilo</button>
+    </div>`;
+  const efeitosDe = (ref: string, lista: PresetVideo[]) => lista.filter((v) => v.referencia === ref).sort((a, b) => a.inicio - b.inicio);
 
   const desenharGrade = () => {
     let cards = "";
     let n = 0;
+    if (aba === "video" && filtro === "videos" && !termo()) {
+      let i = 0;
+      n = refs.length;
+      cards = refs
+        .map((r) => {
+          const efs = efeitosDe(r.referencia, videos);
+          return `<section class="tpl-refbloco">
+            <header><div><h3>${esc(r.video_ref)}</h3><p>${esc([r.nicho, r.estilo_ref].filter(Boolean).join(" · "))}</p><small>${efs.length} efeito${efs.length === 1 ? "" : "s"}, na ordem do vídeo</small></div>${acoesRef(r)}</header>
+            <div class="tpl-grade tpl-trilho">${efs.map((v) => cardVideo(v, i++)).join("")}</div>
+          </section>`;
+        })
+        .join("");
+      topo.innerHTML = `<h2>${esc(nomeFiltro())}<span>${n}</span></h2><p>Cada vídeo com os efeitos dele juntos, na ordem em que aparecem. Passe o mouse pra ver tocando.</p>`;
+      grade.className = "tpl-grade-refs";
+      grade.innerHTML = cards;
+      return;
+    }
     if (aba === "video") {
-      const lista = videos.filter(casaVideo);
+      const lista = filtro.startsWith("ref:") ? efeitosDe(filtro.slice(4), videos.filter(casaVideo)) : videos.filter(casaVideo);
       n = lista.length;
       cards = lista.map(cardVideo).join("");
     } else {
@@ -133,7 +162,7 @@ export async function telaTemplates(el: HTMLElement) {
       cards = lista.map(cardModelo).join("");
     }
     const ref = filtro.startsWith("ref:") ? refs.find((r) => r.referencia === filtro.slice(4)) : null;
-    topo.innerHTML = `<h2>${esc(nomeFiltro())}<span>${n}</span></h2>${ref?.estilo_ref ? `<p>${esc(ref.estilo_ref)}</p>` : ""}`;
+    topo.innerHTML = `<h2>${esc(nomeFiltro())}<span>${n}</span></h2>${ref?.estilo_ref ? `<p>${esc(ref.estilo_ref)}</p>` : ""}${ref ? acoesRef(ref) : ""}`;
     grade.className = `tpl-grade${aba === "video" ? "" : " modelos"}`;
     grade.innerHTML =
       cards ||
@@ -178,6 +207,7 @@ export async function telaTemplates(el: HTMLElement) {
         <div class="visual-acoes">
           <button class="botao principal" data-pedir="${esc(v.id)}">${ico("mais", 16)}Pedir pra montar com este</button>
           <button class="botao" data-montar="${esc(v.id)}">${ico(dentro ? "ok" : "mais", 16)}${dentro ? "Está na montagem" : "Pôr na montagem"}</button>
+          <button class="botao" data-copiar="${esc(v.id)}" title="Copia o pedido pra colar no Claude ou onde quiser">${ico("pilha", 15)}Copiar pedido</button>
         </div>`;
       // no original, pula pro momento do efeito (o #t= da URL não vale no protocolo estudio://)
       const tela = detalhe.querySelector("video")!;
@@ -238,11 +268,17 @@ export async function telaTemplates(el: HTMLElement) {
   };
 
   // ---------- pedidos pro Claude
+  const textoPedido = (ids: string[]) => `/montar ${ids.join(" ")} com ${conteudo}. Conta: <conta>. Assunto: `;
   const pedir = (ids: string[]) => {
     claude.abrir();
     claude.escrever(`/montar ${ids.join(" ")} com ${conteudo}. Assunto: `);
-    avisar("Pedido começado na conversa, completa com o assunto");
+    avisar("Pedido começado na conversa, completa com o assunto (e a conta)");
   };
+  const copiar = (t: string) =>
+    navigator.clipboard.writeText(t).then(
+      () => avisar("Pedido copiado: cole no Claude e troque <conta> e o assunto"),
+      () => avisar("Não deu pra copiar"),
+    );
 
   const alternarMontagem = (id: string) => {
     const i = montagem.indexOf(id);
@@ -261,7 +297,7 @@ export async function telaTemplates(el: HTMLElement) {
     const abaBtn = b("[data-aba]");
     if (abaBtn) {
       aba = abaBtn.dataset.aba as Aba;
-      filtro = "tudo";
+      filtro = aba === "video" ? "videos" : "tudo";
       escolhido = null;
       verOriginal = false;
       return desenhar();
@@ -287,6 +323,19 @@ export async function telaTemplates(el: HTMLElement) {
     }
     const pd = b("[data-pedir]");
     if (pd) return pedir([pd.dataset.pedir!]);
+    const cp = b("[data-copiar]");
+    if (cp) return copiar(textoPedido([cp.dataset.copiar!]));
+    const ref = (k: string) => refs.find((r) => r.referencia === k);
+    const vr = b("[data-ver-ref]");
+    if (vr) {
+      const r = ref(vr.dataset.verRef!);
+      if (r) abrirVisualizador({ tipo: "reel", titulo: r.video_ref, sub: [r.nicho, r.estilo_ref].filter(Boolean).join(" · "), rel: r.original });
+      return;
+    }
+    const pr = b("[data-pedir-ref]");
+    if (pr) return pedir(efeitosDe(pr.dataset.pedirRef!, videos).map((v) => v.id));
+    const cr = b("[data-copiar-ref]");
+    if (cr) return copiar(textoPedido(efeitosDe(cr.dataset.copiarRef!, videos).map((v) => v.id)));
     if (b("[data-pedir-montagem]")) return pedir(montagem);
 
     const modelo = escolhido ? modelosDaAba().find((x) => x.nome === escolhido) : undefined;

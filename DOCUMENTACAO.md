@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 |---|---|
-| **Versão do documento** | 1.16 |
-| **Data** | 29/11/2026 |
+| **Versão do documento** | 1.17 |
+| **Data** | 30/11/2026 |
 | **Autor(es)** | Daniel (responsável), Claude Code |
 | **Status** | Rascunho |
 | **Aprovado por** | Daniel ("pode começar", 15/11/2026) |
@@ -28,6 +28,7 @@
 | 1.13 | 21/11/2026 | Claude Code | E-05/S15: Templates refeitos a pedido do Daniel ("tira tudo que tem de preset… presets de vídeo e de capas… separar carrosséis, capas e presets… quero só o corte do vídeo"). Três abas: **Presets de vídeo** (347 efeitos recortados de 31 reels de referência, E-09 do Social-Midia), **Capas** e **Carrosséis**. Layout do animaqui: menu de categorias e de vídeos de referência com busca à esquerda, clipes no meio, detalhe à direita (clipe, "no vídeo original" no momento do efeito, pra pedir, fica bom em, precisa de, de onde veio) e barra de **montagem** para juntar efeitos e pedir "/montar … com <conteúdo>". O painel do Claude recolhe ao abrir a tela. Os efeitos antigos do motor (RF-28 a RF-31, palco ao vivo) saíram da tela; o código ficou. D-14 registrada. Testado: `typecheck` e `build` sem erro; prints do app com filtro por categoria e por referência, detalhe tocando, original pulando para o tempo do efeito, montagem com dois itens, aba Capas. SQL: nenhum. |
 | 1.14 | 21/11/2026 | Claude Code | E-05/S16: versão 1.2.0 e instalador `release/Estudio-Setup-1.2.0.exe`. Conferido no app empacotado: Templates abre com os 347 presets de vídeo. SQL: nenhum. |
 | 1.16 | 29/11/2026 | Claude Code | E-06/S17 a S21: motor de cortes no Social-Midia (E-11 de lá: `cortes.py`, composição `corte-serie`, skill `/cortes`) e menu **Filmes e Séries** (RF-140 a RF-144, RN-17): soltar ou escolher o episódio, série/temporada/episódio adivinhados pelo nome, **Fazer cortes** manda o `/cortes` pro terminal, partes em ordem com Ver, Pedir ajuste e Agendar. Piloto Rick and Morty T9E01: 3 partes de 65, 69 e 82 s. Achado no teste: buscar quadro a quadro com `-ss` saía ~8 s fora no episódio (stream começa em 22 s); a folha passou a sair do mesmo corte do clipe. Versão 1.3.0 e `release/Estudio-Setup-1.3.0.exe`. Testado: `typecheck` e `build` sem erro; CT-140 e CT-143 (ver) com print do app empacotado; quadros conferidos nas 3 partes (janela, tela cheia, destaque, congelado). CT-141, CT-142 e o Pedir ajuste/Agendar do CT-143 ficam para o teste manual do Daniel. SQL: nenhum. |
+| 1.17 | 30/11/2026 | Claude Code | E-07/S22 a S26: tudo organizado por conta. No Social-Midia (E-12 de lá) `projetos/` virou `contas/<conta>/` com `conta.json`, cortes em `<série>/temporada-NN/episodio-NN/` e `3-final/` só com o que vai pro ar. No app: menu **Contas** (uma por pasta, com a cor e quantos prontos), tela da conta com as pastas de verdade e o status de cada peça (fazendo, pronto, agendado, postado, pela agenda), **Pedir conteúdo**, **Pedir ajuste/Continuar**, **Mover pra uma conta** (Sem conta) e **Nova conta**; Início com as contas; Galeria com álbuns por conta; Filmes e Séries lê das contas e escolhe a conta; Templates agrupados por vídeo de referência (efeitos em ordem, **Ver o vídeo inteiro**, **Pedir um vídeo nesse estilo**, **Copiar pedido**). Versão 1.4.0 e `release/Estudio-Setup-1.4.0.exe`. Testado: `typecheck` e `build` sem erro; CT-150 a CT-155 com print automático. SQL: nenhum. |
 | 1.15 | 29/11/2026 | Claude Code | E-06 em conversa: painel Filmes e Séries para contas de engajamento. Decisões D-15 a D-22, pendências P-04 a P-07 (postagem, contas e curiosidades para depois) e sprints S17 a S21 propostas na 2.8. Sem código. SQL: nenhum. |
 
 ---
@@ -62,6 +63,7 @@ Como ler os IDs:
 | RF-60 a RF-79 | Agenda (S04) |
 | RF-80 a RF-99 | Publicação na Meta (S05) |
 | RF-140 a RF-149 | Filmes e Séries (E-06) |
+| RF-150 a RF-159 | Contas (E-07) |
 
 ### 1.2 Descrição resumida do sistema
 Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramenta de social media, tudo o que existe no projeto Social-Midia: o que já foi feito (capas, carrosséis, reels), os presets visuais, a biblioteca de fotos e o banco de imagens, a agenda de postagens e um terminal com o Claude Code, que é quem cria o conteúdo.
@@ -111,6 +113,7 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 - Galeria estilo celular com Fotos por dia, Álbuns e Adicionar fotos (RF-120 a RF-124).
 - Perfil com a cara do Instagram para montar o portfólio (RF-130 a RF-133).
 - Filmes e Séries: episódio vira 3 partes em sequência pelo `/cortes` do Social-Midia (RF-140 a RF-144).
+- Contas: tudo o que se cria mora numa conta, com as pastas e o status de cada peça (RF-150 a RF-157).
 
 ### 2.3 Out of Scope (Fora do escopo)
 - Editar vídeo ou post na mão dentro do app: quem cria é o Claude Code pelo terminal (D-05).
@@ -136,7 +139,39 @@ Aplicativo de desktop para o Windows que junta, numa janela com cara de ferramen
 
 ### 2.8 Evoluções planejadas
 
-**Em andamento:** nada (E-06 concluída em 29/11/2026). Próximo: P-04 a P-07 quando o Daniel quiser (postagem automática, várias contas, curiosidades, estética).
+**Em andamento:** nada (E-07 concluída em 30/11/2026). Próximo: P-04, P-06, P-07 e P-08 quando o Daniel quiser.
+
+#### E-07 — Tudo organizado por conta — Concluída em 30/11/2026
+
+Pedido do Daniel em 30/11/2026: "sinto falta dessa organização da saída em todo o estúdio… vou ter cinco contas pra cuidar… aqui eu não enxergo jeito de escalar por falta de organização… nos templates tem coisas do mesmo vídeo espalhadas… quero separado em pastas, bonitinho, que nem meus projetos no VS Code". Modelo: a saída da antiga `central-de-cortes` (`saida/<série>/<temporada>/<episódio>/Parte_N.mp4`). Aprovado: "é por esse caminho… direto e reto, trabalhe até terminar".
+
+Decisões:
+
+| ID | Decisão |
+|---|---|
+| D-23 | Tudo começa pela **conta**. No disco: `Social-Midia/contas/<conta>/conta.json` + pastas de grupo opcionais (série/temporada) + um projeto por assunto (`AAAA-MM-DD_assunto/1-brutos, 2-trabalho, 3-final`). O app mostra exatamente essas pastas. |
+| D-24 | O status de cada peça sai de onde já existe, sem cadastro novo: projeto sem nada no `3-final` = **fazendo**; peça no `3-final` = **pronto**; na agenda agendada = **agendado**; publicada (ou "Já publiquei") = **postado**. |
+| D-25 | `3-final/` só com o que vai pro ar, com nome limpo. Versões e prévias vão para `2-trabalho/versoes/` (nada apagado). |
+| D-26 | O app pode **criar** conta (pasta + `conta.json`), nunca mover nem apagar. Mover projeto entre contas é pedido ao Claude (**Mover pra uma conta**). |
+| D-27 | Contas iniciais: Daniel (@_dg__7), ZapCrud, Filmes e Séries (cortes), Curiosidades e **Sem conta** (testes e trabalhos sem dono). |
+| D-28 | Templates: o padrão é **por vídeo de referência** (os efeitos de um mesmo reel juntos, na ordem do vídeo), com os tipos de efeito como segundo jeito de ver. |
+
+Pendências:
+
+| ID | Pendência | Bloqueia |
+|---|---|---|
+| P-08 | As outras contas (são 5) e de quem são os itens de **Sem conta** (personagem-teste, cardápios, tutorial do GV5 Insight). | Nada: conta nova se cria no app; mover é pedido ao Claude |
+| P-09 | Templates "de simulação": o Claude recriar cada efeito como peça genérica (com fotos e textos trocáveis) a partir do vídeo, em vez de só o recorte do reel. | Evolução futura |
+
+Sprints (todas concluídas em 30/11/2026):
+
+| Sprint | O que entrega | Pronto quando |
+|---|---|---|
+| ✅ S22 — Pastas por conta (Social-Midia, E-12) | `contas/<conta>/conta.json`, projetos movidos, `3-final` limpo, `cortes.py --conta`, scripts, agenda, skills e `CLAUDE.md` | Nenhum arquivo perdido (234 rastreados conferidos) e `achar_projeto` achando o episódio pelo id |
+| ✅ S23 — Leitura das contas (app) | `src/main/contas.ts` (árvore, peças, status pela agenda, conta nova); galeria, cortes e vigia lendo `contas/` | `typecheck` sem erro |
+| ✅ S24 — Telas | Menu Contas, tela da conta, Nova conta, Início com as contas, Galeria por conta, conta no Filmes e Séries, Templates por vídeo | Prints da conta Daniel, Filmes e Séries, Templates e Galeria |
+| ✅ S25 — Documentação | Este documento e o do Social-Midia | RF/RN/CT/matriz preenchidos |
+| ✅ S26 — Validação e instalador | `typecheck`, `build`, prints e `release/Estudio-Setup-1.4.0.exe` | Instalador gerado |
 
 #### E-06 — Painel Filmes e Séries (contas de engajamento) — Concluída em 29/11/2026
 
@@ -162,7 +197,7 @@ Pendências:
 | ID | Pendência | Bloqueia |
 |---|---|---|
 | P-04 | Postagem automática: fora da E-06 por enquanto (Daniel, 29/11/2026: "esquece postagem automática, vamos focar só no motor"). Em conversa: Instagram pela API da Meta; TikTok e Shorts com **Baixar pra postar**. | Evolução futura |
-| P-05 | Várias contas (perfil, agenda e Meta por conta). | Evolução futura |
+| P-05 | Várias contas: pastas, menu e status resolvidos na E-07; falta perfil, agenda e Meta por conta. | Evolução futura |
 | P-06 | Conta de curiosidades: formato e motores. | Evolução futura |
 | P-07 | Estética das contas (cores, fontes, nome). Até lá, cores provisórias. | Visual final, não o motor |
 
@@ -272,11 +307,19 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RF-131 | Grade do perfil com os posts da agenda (publicados e agendados), 3:4, do mais novo pro mais antigo; abas Posts, Reels e Planejados (com rascunhos opcionais) | Alta | `src/renderer/telas/perfil.ts:27` | Implementado |
 | RF-132 | Editar perfil: foto entre as do Daniel, nome, usuário, bio (até 150), link, seguidores e seguindo, gravados em `agenda/perfil.json` | Média | `src/renderer/telas/perfil.ts:101`, `src/main/perfil.ts:30` | Implementado |
 | RF-133 | Registrar post já publicado (destaque Já postei) e clicar num post da grade para editar | Média | `src/renderer/telas/perfil.ts:90` | Implementado |
-| RF-140 | Menu **Filmes e Séries**: lista os projetos `projetos/*_cortes-*` do Social-Midia agrupados por série, com a etapa de cada episódio (preparando, escolhendo os momentos, roteiro pronto, renderizando, pronto) | Alta | `src/main/cortes.ts:30`, `src/renderer/telas/filmes.ts:29` | Implementado |
+| RF-140 | Menu **Filmes e Séries**: lista os episódios cortados nas contas (`contas/*/…/1-brutos/episodio.json`) agrupados por série, com a etapa de cada episódio (preparando, escolhendo os momentos, roteiro pronto, renderizando, pronto) | Alta | `src/main/cortes.ts:30`, `src/renderer/telas/filmes.ts:29` | Implementado |
 | RF-141 | Soltar o episódio na tela (ou **Escolher episódio**) abre o formulário com série, temporada e episódio adivinhados pelo nome do arquivo e das pastas | Alta | `src/renderer/telas/filmes.ts:20`, `src/main/cortes.ts:66` | Implementado |
 | RF-142 | **Fazer cortes** começa `/cortes "<episódio>" --serie … --temporada … --episodio …` no terminal (com Enter); **Continuar** retoma um episódio parado | Alta | `src/renderer/telas/filmes.ts:55` | Implementado |
 | RF-143 | As partes de cada episódio em ordem (9:16, quadro do vídeo, toca no hover); **Ver** abre o visualizador com Agendar | Alta | `src/renderer/telas/filmes.ts:115` | Implementado |
 | RF-144 | **Pedir ajuste** começa `/cortes ajuste <projeto> parte N: ` no terminal (sem Enter); **Agendar** abre o editor da agenda com a parte como reel | Média | `src/renderer/telas/filmes.ts:71` | Implementado |
+| RF-150 | Menu **Contas**: uma entrada por pasta de `Social-Midia/contas/` (nome, cor e quantos prontos pra postar), na ordem do `conta.json`; atualiza sozinho quando o Claude cria projeto ou conta | Alta | `src/renderer/app.ts:86`, `src/main/contas.ts:139` | Implementado |
+| RF-151 | Tela da conta: as pastas de verdade (série → temporada → episódio, ou um projeto por assunto), recolhíveis, com as peças do `3-final` de cada projeto | Alta | `src/renderer/telas/contas.ts:64`, `src/renderer/telas/contas.ts:81` | Implementado |
+| RF-152 | Status de cada peça (fazendo, pronto, agendado com dia e hora, postado) pela agenda, com contagem e filtro por status | Alta | `src/main/contas.ts:77`, `src/renderer/telas/contas.ts:81` | Implementado |
+| RF-153 | **Pedir conteúdo** começa `Conta: <id> (salvar em contas/<id>/). ` no terminal; **Pedir ajuste** / **Continuar** por projeto; na Sem conta, **Mover pra uma conta** | Alta | `src/renderer/telas/contas.ts:36`, `src/renderer/telas/contas.ts:167` | Implementado |
+| RF-154 | **Nova conta** (menu e Início): nome, @, descrição e cor; cria a pasta e o `conta.json` | Alta | `src/renderer/telas/contas.ts:186`, `src/main/contas.ts:164` | Implementado |
+| RF-155 | Início com os cartões das contas (o que está fazendo, pronto, agendado e postado) | Média | `src/renderer/telas/contas.ts:232` | Implementado |
+| RF-156 | Galeria em álbuns agrupados por conta; Filmes e Séries escolhe a conta dos cortes (`--conta`) | Média | `src/renderer/telas/galeria.ts:86`, `src/renderer/telas/filmes.ts:100` | Implementado |
+| RF-157 | Templates por vídeo de referência: cada reel com os efeitos dele em ordem, **Ver o vídeo inteiro**, **Pedir um vídeo nesse estilo** e **Copiar pedido** (também no detalhe de cada efeito) | Alta | `src/renderer/telas/templates.ts:127`, `src/renderer/telas/templates.ts:277` | Implementado |
 
 ### 3.2 Detalhamento de Requisito
 
@@ -323,7 +366,7 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 
 | ID | Descrição | Requisitos Relacionados |
 |---|---|---|
-| RN-01 | O app nunca apaga nem move arquivo do Social-Midia. Só cria arquivo em `.estudio/anexos/` (imagens pro Claude), em `fotos minhas/` (Adicionar fotos, RN-14) e, quando o Daniel manda baixar do banco, em `public/posts/fotos` ou `public/broll/banco` com o registro (`FONTES.md`, `banco-usadas.json`); arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`, `src/main/pixabay.ts:84`) | RF-03, RF-04, RF-43 |
+| RN-01 | O app nunca apaga nem move arquivo do Social-Midia. Só cria arquivo em `.estudio/anexos/` (imagens pro Claude), em `contas/<id>/conta.json` (Nova conta, RN-18), em `fotos minhas/` (Adicionar fotos, RN-14) e, quando o Daniel manda baixar do banco, em `public/posts/fotos` ou `public/broll/banco` com o registro (`FONTES.md`, `banco-usadas.json`); arquivo arrastado que não é imagem vai com o caminho original, sem copiar (`src/main/anexos.ts:36`, `src/main/pixabay.ts:84`) | RF-03, RF-04, RF-43 |
 | RN-02 | `.estudio/` fica fora do git do Social-Midia (`Social-Midia/.gitignore`) | RF-03 |
 | RN-03 | O terminal não herda as variáveis `CLAUDE_CODE*` de quem abriu o app (`src/main/terminal.ts:7`) | RF-02 |
 | RN-04 | O protocolo `estudio://` só entrega arquivo de dentro da pasta do Social-Midia; caminho que sai da raiz devolve 404 (`src/main/arquivos.ts:16`) | RF-20, RF-22 |
@@ -340,6 +383,9 @@ A E-02 (fluidez, galeria estilo celular e perfil, S07 a S10) foi concluída em 1
 | RN-15 | Soltar arquivo com a galeria aberta guarda nas suas fotos; em qualquer outra tela manda pro Claude (`src/renderer/app.ts:171`) | RF-122, RF-03 |
 | RN-17 | Soltar arquivo com Filmes e Séries aberto vira episódio para cortar (não vai pro Claude nem pras fotos); o app não copia nem move o episódio, quem cria o projeto é o `/cortes` (`src/renderer/app.ts`) | RF-141 |
 | RN-16 | Perfil só grava usuário válido do Instagram (letras, números, ponto e _ até 30), bio até 150 e foto de dentro do Social-Midia (`src/main/perfil.ts:30`) | RF-132 |
+| RN-18 | Conta nova não sobrescreve uma que já existe; nome vira o id da pasta (sem acento, minúsculo, com hífen); @ só com letras, números, ponto e _ (`src/main/contas.ts:164`) | RF-154 |
+| RN-19 | Status da peça: publicado na agenda = postado; agendado, publicando ou com erro = agendado; rascunho ou fora da agenda = pronto; projeto sem nada no `3-final` = fazendo (`src/main/contas.ts:77`) | RF-152 |
+| RN-20 | Folha de catálogo (mosaico) não aparece como peça da conta; continua na Galeria (`src/main/contas.ts:96`) | RF-151 |
 
 ---
 
@@ -395,10 +441,10 @@ flowchart TD
 /release            instalador gerado (fora do git)
 /scripts/build.mjs  empacota main, preload e tela em dist/
 /src
-  /main             processo principal: main.ts (janela, IPC), palco.ts (servidor do palco ao vivo), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts, cortes.ts (Filmes e Séries)
+  /main             processo principal: main.ts (janela, IPC), palco.ts (servidor do palco ao vivo), terminal.ts, anexos.ts, config.ts, arquivos.ts (protocolo estudio:// e miniaturas), galeria.ts, presets.ts (modelos de foto e efeitos de vídeo), biblioteca.ts, pixabay.ts, servicos.ts (Voicebox), agenda.ts, meta.ts (publicação), importar.ts (adicionar fotos, HEIC), perfil.ts, cortes.ts (Filmes e Séries), contas.ts (contas, status das peças, conta nova)
   /preload          preload.ts (ponte com lista fechada de funções)
-  /renderer         index.html, app.ts (menu e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, palco.ts (palco ao vivo e ajustes), globais.d.ts
-    /telas          galeria.ts, templates.ts, filmes.ts (Filmes e Séries), biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
+  /renderer         index.html, app.ts (menu com as contas e roteamento), terminal.ts (xterm), util.ts, visualizador.ts, palco.ts (palco ao vivo e ajustes), globais.d.ts
+    /telas          contas.ts (tela da conta, Nova conta, cartões do Início), galeria.ts, templates.ts, filmes.ts (Filmes e Séries), biblioteca.ts (banco de imagens), agenda.ts, publicar.ts, perfil.ts
     /estilo         tokens.css (cores, fontes, espaços), app.css
 ```
 
@@ -464,6 +510,12 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | CT-141 | RF-141, RN-17 | Soltar episódio | Arrastar `Ep-01.mp4` de `rick-and-morty/temporada-9/` | Formulário com Rick and Morty, 9 e 1 |
 | CT-142 | RF-142 | Fazer cortes | Formulário > Fazer cortes | Terminal recebe o `/cortes` com Enter |
 | CT-143 | RF-143, RF-144 | Partes prontas | Ver, Pedir ajuste e Agendar numa parte | Visualizador toca; terminal recebe o ajuste; editor abre como reel |
+| CT-150 | RF-150, RF-155 | Contas no menu e no Início | Abrir o app | Daniel, ZapCrud, Filmes e Séries, Curiosidades e Sem conta no menu; cartões no Início |
+| CT-151 | RF-151 | Pastas da conta | Contas > Filmes e Séries | Rick and Morty > Temporada 09 > Episódio 01 com as 3 partes |
+| CT-152 | RF-152, RN-19 | Status | Contas > Daniel | 01-parado e 02-politica como Postado; o resto Pronto; filtro Postado mostra só os 2 |
+| CT-153 | RF-153 | Pedir conteúdo | Pedir conteúdo numa conta | Terminal recebe `Conta: <id> (salvar em contas/<id>/). ` sem Enter |
+| CT-154 | RF-154, RN-18 | Nova conta | Nova conta > nome repetido | Recusa com "Já existe uma conta com esse nome" |
+| CT-155 | RF-157 | Templates por vídeo | Templates | Cada reel de referência com os efeitos dele juntos, em ordem, e os 3 botões |
 
 ---
 
@@ -547,6 +599,17 @@ Rodar: `npm start` (build e abre). Instalador: `npm run instalador` (gera `relea
 | RF-142 | Fazer cortes | CT-142 | `src/renderer/telas/filmes.ts:55` | Implementado |
 | RF-143 | Partes em ordem | CT-143 | `src/renderer/telas/filmes.ts:115` | Implementado |
 | RF-144 | Ajuste e agendar | CT-143 | `src/renderer/telas/filmes.ts:71` | Implementado |
+| RF-150 | Menu Contas | CT-150 | `src/renderer/app.ts:86` | Implementado |
+| RF-151 | Pastas da conta | CT-151 | `src/renderer/telas/contas.ts:64` | Implementado |
+| RF-152 | Status das peças | CT-152 | `src/main/contas.ts:77` | Implementado |
+| RF-153 | Pedir conteúdo e ajuste | CT-153 | `src/renderer/telas/contas.ts:36` | Implementado |
+| RF-154 | Nova conta | CT-154 | `src/main/contas.ts:164` | Implementado |
+| RF-155 | Contas no Início | CT-150 | `src/renderer/telas/contas.ts:232` | Implementado |
+| RF-156 | Galeria por conta e conta dos cortes | CT-151 | `src/renderer/telas/galeria.ts:86` | Implementado |
+| RF-157 | Templates por vídeo | CT-155 | `src/renderer/telas/templates.ts:127` | Implementado |
+| RN-18 | Conta nova não sobrescreve | CT-154 | `src/main/contas.ts:164` | Implementado |
+| RN-19 | Status pela agenda | CT-152 | `src/main/contas.ts:77` | Implementado |
+| RN-20 | Folha fora da conta | CT-151 | `src/main/contas.ts:96` | Implementado |
 | RN-16 | Validação do perfil | CT-132 | `src/main/perfil.ts:30` | Implementado |
 
 ---

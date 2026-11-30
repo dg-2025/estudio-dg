@@ -1,6 +1,6 @@
 {
   "name": "estudio-dg",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Estúdio de conteúdo do Daniel: galeria, templates com palco ao vivo, agenda e o Claude Code num terminal",
   "main": "dist/main.js",
   "scripts": {

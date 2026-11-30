@@ -23,6 +23,7 @@ export const ICONES: Record<string, string> = {
   fechar: '<path d="M6 6l12 12M18 6L6 18" />',
   esq: '<path d="M15 6l-6 6 6 6" />',
   dir: '<path d="M9 6l6 6-6 6" />',
+  baixo: '<path d="M6 9l6 6 6-6" />',
   pasta: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />',
   claude: '<path d="M4 17l6-5-6-5" /><path d="M12 19h8" />',
   busca: '<circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />',

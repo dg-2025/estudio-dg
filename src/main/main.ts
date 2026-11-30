@@ -17,6 +17,7 @@ import { lerPerfil, type Perfil, salvarPerfil } from "./perfil";
 import { desligarPalco, ligarPalco } from "./palco";
 import { listarEfeitos, listarPresets, listarPresetsVideo } from "./presets";
 import { ehVideo, listarCortes, palpiteEpisodio } from "./cortes";
+import { criarConta, listarContas, type NovaConta } from "./contas";
 import { abrirTerminal, type Sessao } from "./terminal";
 
 let janela: BrowserWindow | null = null;
@@ -88,7 +89,12 @@ function criarJanela() {
 
 const enviar = (canal: string, ...dados: unknown[]) => janela?.webContents.send(canal, ...dados);
 // o Windows avisa até leitura de arquivo (miniaturas): só avisa a tela se a galeria mudou de verdade
-const assinatura = () => JSON.stringify(listarGaleria().map((p) => p.itens.map((i) => `${i.id}:${Math.round(i.data)}`)));
+const assinatura = () =>
+  JSON.stringify([
+    listarGaleria().map((p) => p.itens.map((i) => `${i.id}:${Math.round(i.data)}`)),
+    listarContas().map((c) => [c.id, c.nome, c.usuario, c.cor, c.descricao, c.contagem]),
+    listarCortes().map((e) => `${e.pasta}:${e.etapa}`),
+  ]);
 let ultimaAssinatura = "";
 const vigiar = () => {
   pararVigia();
@@ -128,6 +134,17 @@ ipcMain.handle("arquivo:mostrar", (_e, rel: string) => {
   if (abs) shell.showItemInFolder(abs);
 });
 ipcMain.handle("arquivo:absoluto", (_e, rel: string) => resolverDentro(rel));
+
+// ---- contas (RF-150 a RF-156)
+ipcMain.handle("contas:listar", () => listarContas());
+ipcMain.handle("contas:criar", (_e, n: NovaConta) => {
+  const r = criarConta({ nome: String(n?.nome ?? ""), usuario: String(n?.usuario ?? ""), descricao: String(n?.descricao ?? ""), cor: String(n?.cor ?? "") });
+  if (r.ok) {
+    ultimaAssinatura = assinatura();
+    enviar("galeria:mudou");
+  }
+  return r;
+});
 
 // ---- filmes e séries (RF-140 a RF-144)
 ipcMain.handle("cortes:listar", () => listarCortes());

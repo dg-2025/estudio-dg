@@ -10,7 +10,8 @@ O estúdio é a janela do dia a dia do Daniel para o projeto de vídeos e posts 
 - Sem banco remoto por enquanto: configuração em JSON na pasta de dados do app (`userData`).
 
 ## Regras rápidas
-- O app nunca apaga nem move arquivo do Social-Midia. Só lê, e grava anexos em `Social-Midia/.estudio/anexos/` (fora do git).
+- O app nunca apaga nem move arquivo do Social-Midia. Só lê, grava anexos em `Social-Midia/.estudio/anexos/` (fora do git) e cria conta nova (`contas/<id>/conta.json`). Mover projeto entre contas é pedido ao Claude.
+- Tudo o que se cria mora numa conta: `Social-Midia/contas/<conta>/…` (E-07). Telas novas leem de lá.
 - Janela segura: `contextIsolation` ligado, `nodeIntegration` desligado; o renderer só fala com o Node pelo `preload` (lista fechada de funções).
 - Segredos (chaves de API, tokens da Meta) só pelo nome da variável; nunca no código nem na tela.
 - Visual: tokens em `src/renderer/estilo/tokens.css`. Inspirado no clima do Claude (creme/escuro quente, serifa nos títulos, laranja terroso), sem logo nem nome da Anthropic.

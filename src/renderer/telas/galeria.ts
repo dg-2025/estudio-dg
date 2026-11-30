@@ -7,7 +7,7 @@ import { avisar, cascata, esc, ico, ligarVideoNoHover, urlMini } from "../util";
 type Vista = "fotos" | "albuns";
 type Filtro = "tudo" | "criacoes" | "minhas" | "videos";
 type Peca = { id: string; tipo: Midia["tipo"]; titulo: string; rel: string; data: number; album: string; laminas?: string[]; pastaRel?: string; video: boolean };
-type Album = { id: string; nome: string; sub: string; pecas: Peca[]; grupo: "Projetos" | "Material" };
+type Album = { id: string; nome: string; sub: string; pecas: Peca[]; grupo: string }; // grupo: o nome da conta, ou "Material"
 
 let vista: Vista = "fotos";
 let filtro: Filtro = "tudo";
@@ -29,7 +29,7 @@ function montar(projetos: Projeto[], secoes: Secao[]): Album[] {
     id: `p:${p.pasta}`,
     nome: p.nome,
     sub: p.data,
-    grupo: "Projetos",
+    grupo: p.conta,
     pecas: p.itens.map((it) => ({ id: it.id, tipo: it.tipo, titulo: it.titulo, rel: it.rel, data: it.data, album: `p:${p.pasta}`, laminas: it.laminas, pastaRel: it.tipo === "carrossel" ? it.id : undefined, video: it.tipo === "reel" })),
   }));
   for (const s of secoes) {
@@ -83,10 +83,11 @@ export async function telaGaleria(el: HTMLElement) {
     visiveis = a ? [...a.pecas].sort((x, y) => y.data - x.data) : [];
     corpo = `<button class="voltar" id="voltar">${ico("esq", 16)}Álbuns</button><h2 class="album-titulo">${esc(a?.nome ?? "")}<span>${visiveis.length} itens</span></h2><div class="grade-fotos">${visiveis.map(tile).join("")}</div>`;
   } else if (vista === "albuns") {
-    corpo = (["Projetos", "Material"] as const)
+    corpo = [...new Set(albuns.map((a) => a.grupo).filter((g) => g !== "Material")), "Material"]
       .map((g) => {
         const lista = albuns.filter((a) => a.grupo === g);
-        return `<section class="projeto"><h2 class="projeto-nome" style="text-transform:none">${g}<span>${lista.length}</span></h2><div class="albuns">${lista
+        if (!lista.length) return "";
+        return `<section class="projeto"><h2 class="projeto-nome" style="text-transform:none">${esc(g)}<span>${lista.length}</span></h2><div class="albuns">${lista
           .map((a, i) => {
             const capas = [...a.pecas].sort((x, y) => y.data - x.data).slice(0, 4);
             return `<button class="album" data-album="${esc(a.id)}" ${cascata(i)}><div class="album-capa n${capas.length}">${capas.map((c) => `<img src="${urlMini(c.rel, 300)}" loading="lazy" alt="" />`).join("")}</div><b>${esc(a.nome)}</b><span>${a.pecas.length} itens</span></button>`;

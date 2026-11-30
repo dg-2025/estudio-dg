@@ -1,6 +1,6 @@
 // Tela Filmes e Séries (RF-140 a RF-144, E-06): solta o episódio, pede os cortes ao Claude (/cortes)
 // e mostra as 3 partes de cada episódio em ordem, com Ver, Pedir ajuste e Agendar.
-import type { EpisodioCorte, PalpiteEpisodio } from "../../preload/preload";
+import type { Conta, EpisodioCorte, PalpiteEpisodio } from "../../preload/preload";
 import { abrirVisualizador } from "../visualizador";
 import { abrirEditor } from "./agenda";
 import { avisar, cascata, claude, esc, ico, ligarVideoNoHover, urlMini } from "../util";
@@ -28,7 +28,7 @@ export async function filmesSoltar(arquivos: File[]) {
 
 export async function telaFilmes(el: HTMLElement) {
   raizTela = el;
-  const lista = await window.estudio.cortes.listar();
+  const [lista, contas] = await Promise.all([window.estudio.cortes.listar(), window.estudio.contas.listar()]);
   const series = [...new Set(lista.map((e) => e.serie))];
   el.innerHTML = `
     <div class="tela larga">
@@ -36,7 +36,7 @@ export async function telaFilmes(el: HTMLElement) {
         <div><h1 class="titulo">Filmes e Séries</h1><p class="sub curta">Solte um episódio dublado e o Claude acha os 3 momentos mais fortes, narra com a sua voz e monta as partes em sequência.</p></div>
         <button class="botao" id="fs-escolher">${ico("mais", 16)}Escolher episódio</button>
       </header>
-      ${pendente ? formulario(pendente, series) : `<div class="fs-soltar" id="fs-soltar">${ico("filme", 26)}<div><b>Arraste o episódio pra cá</b><span>mp4, mkv ou avi, dublado em português</span></div></div>`}
+      ${pendente ? formulario(pendente, series, contas) : `<div class="fs-soltar" id="fs-soltar">${ico("filme", 26)}<div><b>Arraste o episódio pra cá</b><span>mp4, mkv ou avi, dublado em português</span></div></div>`}
       <div id="fs-lista">${lista.length ? agrupar(lista) : `<div class="vazio"><h2>Nenhum episódio ainda</h2><p>O primeiro que você soltar aparece aqui, com as partes chegando conforme ficam prontas.</p></div>`}</div>
     </div>`;
   ligarVideoNoHover(el);
@@ -60,8 +60,9 @@ export async function telaFilmes(el: HTMLElement) {
     const temporada = Number(v("#fs-temporada")) || 1;
     const episodio = Number(v("#fs-episodio")) || 1;
     if (!serie) return avisar("Falta o nome da série");
+    const conta = el.querySelector<HTMLSelectElement>("#fs-conta")?.value || "filmes-e-series";
     claude.abrir();
-    claude.escrever(`/cortes "${pendente.caminho}" --serie "${serie}" --temporada ${temporada} --episodio ${episodio}\r`);
+    claude.escrever(`/cortes "${pendente.caminho}" --serie "${serie}" --temporada ${temporada} --episodio ${episodio}${conta !== "filmes-e-series" ? ` --conta ${conta}` : ""}\r`);
     avisar("Pedido mandado pro Claude");
     pendente = null;
     telaFilmes(el);
@@ -96,7 +97,12 @@ function agendar(rel: string) {
   abrirEditor({ formato: "reel", arquivos: [rel] }, () => avisar("Agendado"));
 }
 
-function formulario(p: PalpiteEpisodio, series: string[]) {
+function formulario(p: PalpiteEpisodio, series: string[], contas: Conta[]) {
+  // os cortes vão pra uma conta de cortes (conta.json com "tipo": "cortes"); sem nenhuma, oferece todas
+  const deCortes = contas.filter((c) => c.tipo === "cortes");
+  const opcoes = (deCortes.length ? deCortes : contas.filter((c) => c.id !== "_sem-conta"))
+    .map((c) => `<option value="${esc(c.id)}" ${c.id === "filmes-e-series" ? "selected" : ""}>${esc(c.nome)}</option>`)
+    .join("");
   const nome = p.caminho.split(/[\\/]/).pop() ?? "";
   return `
     <form class="fs-form" id="fs-form">
@@ -105,6 +111,7 @@ function formulario(p: PalpiteEpisodio, series: string[]) {
       <datalist id="fs-series">${series.map((s) => `<option value="${esc(s)}"></option>`).join("")}</datalist>
       <label class="curto">Temporada<input class="campo" id="fs-temporada" type="number" min="1" value="${p.temporada}" /></label>
       <label class="curto">Episódio<input class="campo" id="fs-episodio" type="number" min="1" value="${p.episodio}" /></label>
+      ${deCortes.length > 1 || !deCortes.length ? `<label>Conta<select class="campo" id="fs-conta">${opcoes}</select></label>` : `<input type="hidden" id="fs-conta" value="${esc(deCortes[0].id)}" />`}
       <div class="fs-form-acoes">
         <button type="button" class="botao" id="fs-cancelar">Cancelar</button>
         <button class="botao principal">${ico("claude", 16)}Fazer cortes</button>

@@ -7,21 +7,24 @@ import { telaPublicar } from "./telas/publicar";
 import { acoesGaleria, mostrarResultado, telaGaleria } from "./telas/galeria";
 import { telaTemplates } from "./telas/templates";
 import { filmesSoltar, telaFilmes } from "./telas/filmes";
+import { abrirNovaConta, cartoesContas, telaConta } from "./telas/contas";
+import type { Conta } from "../preload/preload";
 import { montarTerminal } from "./terminal";
-import { $, avisar, claude, ico } from "./util";
+import { $, avisar, claude, esc, ico } from "./util";
 
-type Tela = { id: string; nome: string; icone: string; grupo: "" | "Conteúdo" | "Redes"; sprint?: string; desc: string; render?: (el: HTMLElement) => Promise<void> | void };
+type Tela = { id: string; nome: string; icone: string; grupo: "" | "Criar" | "Material" | "Redes"; sprint?: string; desc: string; render?: (el: HTMLElement) => Promise<void> | void };
 const TELAS: Tela[] = [
   { id: "inicio", nome: "Início", icone: "inicio", grupo: "", desc: "", render: (el) => telaInicio(el) },
-  { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Conteúdo", desc: "Tudo por dia ou em álbuns, como a galeria do celular. Adicione as suas fotos aqui.", render: telaGaleria },
-  { id: "templates", nome: "Templates", icone: "presets", grupo: "Conteúdo", desc: "Os efeitos de vídeo tocando e os modelos de foto, prontos pra usar.", render: telaTemplates },
-  { id: "filmes", nome: "Filmes e Séries", icone: "filme", grupo: "Conteúdo", desc: "Solte um episódio e receba 3 partes em sequência com os ganchos mais fortes, na sua voz.", render: telaFilmes },
-  { id: "biblioteca", nome: "Banco de imagens", icone: "busca", grupo: "Conteúdo", desc: "Fotos e vídeos livres do Pixabay, direto pros álbuns da galeria.", render: telaBiblioteca },
+  { id: "filmes", nome: "Filmes e Séries", icone: "filme", grupo: "Criar", desc: "Solte um episódio e receba 3 partes em sequência com os ganchos mais fortes, na sua voz.", render: telaFilmes },
+  { id: "templates", nome: "Templates", icone: "presets", grupo: "Criar", desc: "Os efeitos de cada vídeo de referência, juntos, e os modelos de capa e carrossel.", render: telaTemplates },
+  { id: "galeria", nome: "Galeria", icone: "galeria", grupo: "Material", desc: "Tudo por dia ou em álbuns, como a galeria do celular. Adicione as suas fotos aqui.", render: telaGaleria },
+  { id: "biblioteca", nome: "Banco de imagens", icone: "busca", grupo: "Material", desc: "Fotos e vídeos livres do Pixabay, direto pros álbuns da galeria.", render: telaBiblioteca },
   { id: "perfil", nome: "Perfil", icone: "perfil", grupo: "Redes", desc: "O seu Instagram nas cores do estúdio: veja a grade do portfólio antes de postar.", render: telaPerfil },
   { id: "agenda", nome: "Agenda", icone: "agenda", grupo: "Redes", desc: "Calendário com as miniaturas do que vai pro ar em cada dia.", render: telaAgenda },
   { id: "publicar", nome: "Publicação", icone: "publicar", grupo: "Redes", desc: "Postagem automática no Instagram pela API oficial da Meta.", render: telaPublicar },
 ];
 let telaAtual = "inicio";
+let contas: Conta[] = [];
 
 // ---------- telas
 function saudacao() {
@@ -36,7 +39,10 @@ function telaInicio(el: HTMLElement) {
   el.innerHTML = `
     <div class="tela">
       <h1 class="saudacao">${saudacao()}, <em>Daniel</em>.</h1>
-      <p class="sub">O que a gente cria hoje? Fala com o Claude aí do lado. Tudo o que ele fizer aparece aqui, sem você caçar arquivo em pasta.</p>
+      <p class="sub">O que a gente cria hoje? Abra uma conta e peça o conteúdo: o Claude guarda tudo dentro dela, e você vê o que já foi postado e o que falta.</p>
+      <h2 class="inicio-titulo">Suas contas<button class="botao" data-nova-conta>${ico("mais", 15)}Nova conta</button></h2>
+      <div class="grade ct-grade">${cartoesContas(contas.filter((c) => c.id !== "_sem-conta"))}</div>
+      <h2 class="inicio-titulo">Ferramentas</h2>
       <div class="grade">${cards}</div>
       <div class="dica">
         <div class="card-ico">${ico("biblioteca", 20)}</div>
@@ -52,35 +58,65 @@ function telaEmBreve(el: HTMLElement, t: Tela) {
   el.innerHTML = `<div class="tela"><div class="vazio"><div class="card-ico" style="margin:0 auto">${ico(t.icone, 22)}</div><h2>${t.nome}</h2><p>${t.desc}</p><p style="color:var(--texto-3);margin-top:16px">Chega na ${t.sprint}.</p></div></div>`;
 }
 
-export async function ir(id: string) {
-  const t = TELAS.find((x) => x.id === id) ?? TELAS[0];
-  telaAtual = t.id;
-  document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("ativo", (b as HTMLElement).dataset.id === t.id));
-  document.querySelector(`.nav-item[data-id="${t.id}"]`)?.classList.remove("novidade");
+export async function ir(id: string, manterRolagem = false) {
+  const conta = id.startsWith("conta:") ? contas.find((c) => `conta:${c.id}` === id) : undefined;
+  const t = conta ? undefined : (TELAS.find((x) => x.id === id) ?? TELAS[0]);
+  telaAtual = conta ? id : t!.id;
+  document.querySelectorAll<HTMLElement>(".nav-item[data-id]").forEach((b) => b.classList.toggle("ativo", b.dataset.id === telaAtual));
+  document.querySelector(`.nav-item[data-id="${CSS.escape(telaAtual)}"]`)?.classList.remove("novidade");
   const el = $("conteudo");
+  const rolagem = el.scrollTop;
   el.scrollTop = 0;
-  if (t.render) await t.render(el);
-  else telaEmBreve(el, t);
+  if (conta) await telaConta(el, conta.id);
+  else if (t!.render) await t!.render(el);
+  else telaEmBreve(el, t!);
+  if (manterRolagem) el.scrollTop = rolagem;
   el.querySelectorAll<HTMLElement>("[data-ir]").forEach((b) => b.addEventListener("click", () => ir(b.dataset.ir!)));
+  el.querySelectorAll<HTMLElement>("[data-nova-conta]").forEach((b) => b.addEventListener("click", novaConta));
 }
 
-let grupo = "";
-$("nav").innerHTML = TELAS.map((t) => {
-  const titulo = t.grupo !== grupo ? `<div class="nav-titulo">${t.grupo}</div>` : "";
-  grupo = t.grupo;
-  return `${titulo}<button class="nav-item" data-id="${t.id}">${ico(t.icone)}${t.nome}${t.sprint ? `<span class="etiqueta">${t.sprint}</span>` : ""}</button>`;
-}).join("");
-$("nav").querySelectorAll<HTMLElement>(".nav-item").forEach((b) => b.addEventListener("click", () => ir(b.dataset.id!)));
+function novaConta() {
+  abrirNovaConta(async (id) => {
+    await desenharMenu();
+    ir(`conta:${id}`);
+  });
+}
 
-// galeria ao vivo: o Claude renderizou algo → atualiza a tela aberta ou marca o menu
-window.estudio.galeria.aoMudar(() => {
-  if (telaAtual === "galeria" || telaAtual === "templates" || telaAtual === "filmes") ir(telaAtual);
+// menu: Início, as contas (pastas de Social-Midia/contas) e as ferramentas por grupo
+async function desenharMenu() {
+  contas = await window.estudio.contas.listar();
+  const item = (id: string, nome: string, icone: string, extra = "") => `<button class="nav-item" data-id="${id}">${icone}<span class="nav-nome">${nome}</span>${extra}</button>`;
+  let html = item("inicio", "Início", ico("inicio"));
+  html += `<div class="nav-titulo">Contas</div>`;
+  html += contas
+    .map((c) => item(`conta:${esc(c.id)}`, esc(c.nome), `<span class="nav-cor" style="--cor:${c.cor}"></span>`, c.contagem.pronto ? `<span class="etiqueta" title="prontos pra postar">${c.contagem.pronto}</span>` : ""))
+    .join("");
+  html += `<button class="nav-item nav-nova" data-nova-conta>${ico("mais")}<span class="nav-nome">Nova conta</span></button>`;
+  let grupo = "";
+  for (const t of TELAS.slice(1)) {
+    if (t.grupo !== grupo) html += `<div class="nav-titulo">${t.grupo}</div>`;
+    grupo = t.grupo;
+    html += item(t.id, t.nome, ico(t.icone), t.sprint ? `<span class="etiqueta">${t.sprint}</span>` : "");
+  }
+  $("nav").innerHTML = html;
+  $("nav").querySelectorAll<HTMLElement>(".nav-item[data-id]").forEach((b) => {
+    b.classList.toggle("ativo", b.dataset.id === telaAtual);
+    b.addEventListener("click", () => ir(b.dataset.id!));
+  });
+  $("nav").querySelector("[data-nova-conta]")!.addEventListener("click", novaConta);
+}
+
+// ao vivo: o Claude renderizou algo, criou projeto ou conta → menu e tela aberta se atualizam
+window.estudio.galeria.aoMudar(async () => {
+  await desenharMenu();
+  if (telaAtual === "inicio" || telaAtual.startsWith("conta:") || ["galeria", "templates", "filmes"].includes(telaAtual)) ir(telaAtual, true);
   else document.querySelector('.nav-item[data-id="galeria"]')?.classList.add("novidade");
 });
 
-// agenda ao vivo (o Claude escreveu no agenda.json) e "Agendar" no visualizador da galeria
-window.estudio.agenda.aoMudar(() => {
-  if (telaAtual === "agenda" || telaAtual === "publicar" || telaAtual === "perfil") ir(telaAtual);
+// agenda ao vivo (o Claude escreveu no agenda.json) e "Agendar" no visualizador: o status das peças vem da agenda
+window.estudio.agenda.aoMudar(async () => {
+  await desenharMenu();
+  if (["agenda", "publicar", "perfil", "inicio"].includes(telaAtual) || telaAtual.startsWith("conta:")) ir(telaAtual, true);
 });
 window.estudio.aoAviso(avisar);
 acoesGaleria.push({
@@ -206,5 +242,5 @@ escolher.addEventListener("change", () => {
 document.addEventListener("load", (e) => (e.target as HTMLElement).tagName === "IMG" && (e.target as HTMLElement).classList.add("pronta"), true);
 document.addEventListener("error", (e) => (e.target as HTMLElement).tagName === "IMG" && (e.target as HTMLElement).classList.add("pronta", "falhou"), true);
 
-ir("inicio");
+desenharMenu().then(() => ir("inicio"));
 (window as unknown as { estudioIr: typeof ir }).estudioIr = ir; // usado pela conferência visual (ESTUDIO_JS)
